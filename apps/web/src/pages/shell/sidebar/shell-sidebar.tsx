@@ -481,6 +481,21 @@ export function ShellSidebar({
             openSkills={openSkills}
             openTemplates={openTemplates}
             openSpaceChat={openSpaceChat}
+            onSearch={() => {
+              setMobileOpen(false);
+              if (searchOpen) {
+                if (activityMode) setActivityFilters({ ...activityFilters, query: "" });
+                else setQuery("");
+                setSearchOpen(false);
+                return;
+              }
+              setSearchOpen(Boolean(1));
+              focusSidebarSearch();
+            }}
+            onActivity={() => {
+              setMobileOpen(false);
+              toggleActivityMode();
+            }}
           />
         </Sidebar>
       </TooltipProvider>
@@ -502,6 +517,8 @@ function ShellSidebarFooter({
   openSkills,
   openTemplates,
   openSpaceChat,
+  onSearch,
+  onActivity,
 }: {
   mini: boolean;
   logos: Array<{ name: string; logo?: string | null }>;
@@ -516,6 +533,8 @@ function ShellSidebarFooter({
   openSkills: () => void;
   openTemplates: () => void;
   openSpaceChat: (spaceId: string, path: string) => void;
+  onSearch: () => void;
+  onActivity: () => void;
 }) {
   const { t } = useLingui();
   const userId = useQueryUserId();
@@ -571,6 +590,14 @@ function ShellSidebarFooter({
         onOpenChange={(open) => {
           setMenuOpen(open);
           if (!open) setLogOutError(null);
+        }}
+        onSearch={() => {
+          setMenuOpen(false);
+          onSearch();
+        }}
+        onActivity={() => {
+          setMenuOpen(false);
+          onActivity();
         }}
         onIntegrations={() => {
           setMenuOpen(false);

@@ -9,6 +9,7 @@ import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo
 import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
 import { Button, buttonVariants, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import {
+  Bell,
   BookOpen,
   Building2,
   Calendar,
@@ -28,6 +29,7 @@ import {
   Plus,
   Power,
   ScrollText,
+  Search,
   Server,
   Settings,
   Smartphone,
@@ -60,6 +62,8 @@ type Props = {
   onArtifacts: () => void;
   onSharedPages?: () => void;
   onSettings: () => void;
+  onSearch?: () => void;
+  onActivity?: () => void;
   /** How much of the member's allowance is used; the Usage row shows only with one. */
   usage?: string | null;
   onUsage?: () => void;
@@ -108,6 +112,8 @@ export function SidebarFooter({
   onArtifacts,
   onSharedPages,
   onSettings,
+  onSearch,
+  onActivity,
   usage,
   onUsage,
   onInvite,
@@ -211,6 +217,28 @@ export function SidebarFooter({
               <Settings className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Settings</Trans>
             </Button>
+            {onSearch ? (
+              <Button
+                variant="ghost"
+                size="lg"
+                className="w-full justify-start gap-2.5 font-normal"
+                onClick={onSearch}
+              >
+                <Search className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Buscar</Trans>
+              </Button>
+            ) : null}
+            {onActivity ? (
+              <Button
+                variant="ghost"
+                size="lg"
+                className="w-full justify-start gap-2.5 font-normal"
+                onClick={onActivity}
+              >
+                <Bell className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Avisos</Trans>
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               size="lg"
