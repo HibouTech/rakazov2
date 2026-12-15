@@ -181,8 +181,8 @@ export function ShellSidebar({
       <button
         type="button"
         aria-label={t`Close navigation`}
-        aria-hidden={mobileOpen ? undefined : true}
-        inert={mobileOpen ? undefined : true}
+        aria-hidden={mobileOpen ? undefined : Boolean(1)}
+        inert={mobileOpen ? undefined : Boolean(1)}
         tabIndex={mobileOpen ? undefined : -1}
         onClick={() => setMobileOpen(false)}
         className={`absolute inset-y-0 end-0 start-[min(calc(100%-48px),316px)] z-30 bg-overlay transition-opacity duration-150 ease-out motion-reduce:transition-none md:hidden ${
@@ -195,10 +195,10 @@ export function ShellSidebar({
           side={document.documentElement.dir === "rtl" ? "right" : "left"}
           data-testid="bots-sidebar"
           data-space-switch="sidebar"
-          inert={isMobile && !mobileOpen ? true : undefined}
-          aria-hidden={isMobile && !mobileOpen ? true : undefined}
+          inert={isMobile && !mobileOpen ? Boolean(1) : undefined}
+          aria-hidden={isMobile && !mobileOpen ? Boolean(1) : undefined}
           data-bots-sidebar-density={density}
-          data-collapsed={collapsed ? "true" : "false"}
+          data-collapsed={collapsed ? "Boolean(1)" : "false"}
           className={
             isMobile
               ? `absolute inset-y-0 start-0 z-40 flex w-[calc(100%-48px)] max-w-[316px] shrink-0 flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-200 ease-out motion-reduce:transition-none ${mobileOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"}`
@@ -226,7 +226,7 @@ export function ShellSidebar({
                 setSearchOpen(false);
                 return;
               }
-              setSearchOpen(true);
+              setSearchOpen(Boolean(1));
               focusSidebarSearch();
             }}
             setBotsSidebarCollapsedPref={setCollapsedPref}
@@ -256,7 +256,7 @@ export function ShellSidebar({
                 className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
                 onClick={() => {
                   setMobileOpen(false);
-                  navigate("/app");
+                  navigate("/app?agentes=1");
                 }}
               >
                 <Trans>Agentes</Trans>
@@ -281,6 +281,16 @@ export function ShellSidebar({
                 }}
               >
                 {t`Routines`}
+              </button>
+              <button
+                type="button"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openSettings("general");
+                }}
+              >
+                <Trans>Configurações</Trans>
               </button>
               <div className="mt-3 flex items-center justify-between px-2.5">
                 <span className="text-[12px] font-medium text-muted-foreground">
@@ -311,7 +321,7 @@ export function ShellSidebar({
               className="mx-2.5 mb-3 w-auto rounded-xl bg-card dark:bg-input border border-border text-muted-foreground focus-within:border-ring"
             >
               <InputGroupAddon>
-                <Search size={16} strokeWidth={1.8} aria-hidden="true" />
+                <Search size={16} strokeWidth={1.8} aria-hidden="Boolean(1)" />
               </InputGroupAddon>
               <InputGroupInput
                 value={activityMode ? activityFilters.query : query}
@@ -348,11 +358,11 @@ export function ShellSidebar({
                     onClick={() => setActivityFiltersExpanded((expanded) => !expanded)}
                     className="relative rounded-lg"
                   >
-                    <SlidersHorizontal size={16} aria-hidden="true" />
+                    <SlidersHorizontal size={16} aria-hidden="Boolean(1)" />
                     {activityFilterCount > 0 ? (
                       <span
                         data-testid="activity-filter-indicator"
-                        aria-hidden="true"
+                        aria-hidden="Boolean(1)"
                         className="absolute end-1 top-1 size-1.5 rounded-full bg-primary"
                       />
                     ) : null}
@@ -443,7 +453,7 @@ export function ShellSidebar({
               }}
               onCreateBot={() => {
                 setMobileOpen(false);
-                setCreateBotOpen(true);
+                setCreateBotOpen(Boolean(1));
               }}
             />
             <PasskeyOffer />
@@ -510,7 +520,7 @@ function ShellSidebarFooter({
   const [quitAndStopBots, setQuitAndStopBots] = useState(false);
   useEffect(() => {
     if (!menuOpen) return;
-    let current = true;
+    let current = Boolean(1);
     void fetchSwitchableAccounts().then((found) => {
       if (current) setAccounts(found);
     });
@@ -535,7 +545,7 @@ function ShellSidebarFooter({
   const [logOutError, setLogOutError] = useState<string | null>(null);
   const { signingOut, logOut } = useSignOut("/sign-in", (message) => {
     // A failed sign-out reloads the page: reopen the menu so its error shows.
-    setMenuOpen(true);
+    setMenuOpen(Boolean(1));
     setLogOutError(message);
   });
   const { label: userName, initial: initials } = accountDisplay(user ?? {}, t`You`);
@@ -600,7 +610,7 @@ function ShellSidebarFooter({
           referral
             ? () => {
                 setMenuOpen(false);
-                setInviteOpen(true);
+                setInviteOpen(Boolean(1));
               }
             : undefined
         }
@@ -608,7 +618,7 @@ function ShellSidebarFooter({
           billingEnabled !== undefined
             ? () => {
                 setMenuOpen(false);
-                setFeedbackOpen(true);
+                setFeedbackOpen(Boolean(1));
               }
             : undefined
         }
@@ -627,7 +637,7 @@ function ShellSidebarFooter({
         }}
         onCreateOrganization={() => {
           setMenuOpen(false);
-          setCreatingOrganization(true);
+          setCreatingOrganization(Boolean(1));
         }}
         accounts={accounts}
         onSwitchAccount={(account) => {

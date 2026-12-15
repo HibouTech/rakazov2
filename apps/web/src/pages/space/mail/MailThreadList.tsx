@@ -138,7 +138,7 @@ export function MailThreadList({
                     </span>
                     {item.snippet ? (
                       <span className="min-w-0 truncate text-body-sm text-muted-foreground">
-                        — {item.snippet}
+                        · {item.snippet}
                       </span>
                     ) : null}
                   </div>

@@ -27,6 +27,14 @@
 
 @source "./**/*.{ts,tsx}";
 
+/* The approved day view fills the chat column; the floating header would cover the greeting.
+   Phones keep the header so Open navigation stays reachable. */
+@media (min-width: 768px) {
+  main:has([data-h-day]) [data-testid="chat-header"] {
+    display: none;
+  }
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Web type: the system font and one type scale, so sizes stay consistent and a theme can change

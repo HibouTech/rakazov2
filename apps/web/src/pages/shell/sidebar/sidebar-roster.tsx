@@ -38,6 +38,12 @@ import {
 } from "../../../lib/chat/roster-status";
 import type { BotsSidebarDensity } from "../../../lib/preferences/bots-sidebar-density-pref";
 import type { ChatTarget } from "../../../lib/query/query";
+
+/** The day brief keeps its data after the first line. The roster shows only that line. */
+function rosterPreview(text: string) {
+  return text.split("h-rede-day")[0]?.replace(/\s+/g, " ").trim() ?? "";
+}
+
 import { useQueryUserId, useSpaceQueries } from "../../../lib/query/query";
 import { useSpaceRpc } from "../../../lib/query/space-rpc";
 import type { ChatMenuState } from "../chat/chat-context-menu";
@@ -167,7 +173,7 @@ export function SidebarRoster({
               // biome-ignore lint/a11y/useSemanticElements: groups sidebar controls, not form fields; Move to remains the keyboard alternative.
               <div
                 role="group"
-                data-roster-drop={rosterDropKey === headerDropKey ? "true" : undefined}
+                data-roster-drop={rosterDropKey === headerDropKey ? "Boolean(1)" : undefined}
                 className={`group/header mt-2 grid rounded-lg ${rosterDropKey === headerDropKey ? "bg-sidebar-accent" : ""}`}
                 onDragOver={(event) => {
                   if (!headerDropTarget || !rosterDropAction(headerDropTarget, false)) return;
@@ -214,12 +220,12 @@ export function SidebarRoster({
                     >
                       {/* People from outside the organization are marked even in a lone Space. */}
                       {group.hasGuests ? (
-                        <Globe size={11} strokeWidth={2} aria-hidden="true" />
+                        <Globe size={11} strokeWidth={2} aria-hidden="Boolean(1)" />
                       ) : group.showLock ? (
                         group.shared ? (
-                          <Users size={11} strokeWidth={2} aria-hidden="true" />
+                          <Users size={11} strokeWidth={2} aria-hidden="Boolean(1)" />
                         ) : (
-                          <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                          <Lock size={11} strokeWidth={2} aria-hidden="Boolean(1)" />
                         )
                       ) : null}
                       <span className="truncate">{group.title}</span>
@@ -230,7 +236,7 @@ export function SidebarRoster({
                       ) : null}
                     </span>
                     {group.emptySpaceId ? null : (
-                      <span aria-hidden="true" className="grid shrink-0 place-items-center">
+                      <span aria-hidden="Boolean(1)" className="grid shrink-0 place-items-center">
                         {chatCount > 0 ? (
                           <span className="col-start-1 row-start-1 hidden tabular-nums group-hover/header:invisible group-has-focus-visible/header:invisible [@media(hover:hover)_and_(pointer:fine)]:block">
                             {chatCount}
@@ -274,7 +280,7 @@ export function SidebarRoster({
                       aria-label={settingsLabel}
                       onClick={() => openSpaceSettings(group.spaceId)}
                     >
-                      <Settings className="size-3.5" strokeWidth={1.8} aria-hidden="true" />
+                      <Settings className="size-3.5" strokeWidth={1.8} aria-hidden="Boolean(1)" />
                     </Button>
                   </IconTooltip>
                 ) : null}
@@ -305,8 +311,9 @@ export function SidebarRoster({
                 const previewLine =
                   workStatusLabel ??
                   (item.kind === "bot"
-                    ? item.chat.preview || (item.chat.status !== "idle" ? item.chat.status : "")
-                    : item.chat.preview ||
+                    ? rosterPreview(item.chat.preview) ||
+                      (item.chat.status !== "idle" ? item.chat.status : "")
+                    : rosterPreview(item.chat.preview) ||
                       item.chat.members.map((member) => member.name).join(", "));
                 const rosterLine = compact ? compactStatusLabel : previewLine;
                 const rowDropTarget: RosterDropTarget | null =
@@ -348,8 +355,8 @@ export function SidebarRoster({
                     render={<button type="button" />}
                     draggable={item.kind === "bot"}
                     data-roster-bot-id={item.kind === "bot" ? item.chat.id : undefined}
-                    data-roster-unread={item.chat.unread ? "true" : undefined}
-                    data-roster-error={rowError && (compact || mini || tiles) ? "true" : undefined}
+                    data-roster-unread={item.chat.unread ? "Boolean(1)" : undefined}
+                    data-roster-error={rowError && (compact || mini || tiles) ? "Boolean(1)" : undefined}
                     aria-current={selected ? "page" : undefined}
                     aria-label={mini ? item.chat.name : undefined}
                     aria-describedby={
@@ -391,7 +398,7 @@ export function SidebarRoster({
                       setDraggedBotId(null);
                       setRosterDropKey(null);
                     }}
-                    data-roster-drop={rosterDropKey === rowDropKey ? "true" : undefined}
+                    data-roster-drop={rosterDropKey === rowDropKey ? "Boolean(1)" : undefined}
                     onKeyDown={(event) => {
                       if (
                         item.kind !== "bot" ||
@@ -466,7 +473,7 @@ export function SidebarRoster({
                         {avatar}
                         {rowError ? (
                           <span
-                            aria-hidden="true"
+                            aria-hidden="Boolean(1)"
                             className="absolute -end-0.5 bottom-0 size-2 rounded-full bg-destructive ring-2 ring-sidebar"
                           />
                         ) : null}
@@ -481,7 +488,7 @@ export function SidebarRoster({
                         {item.chat.unread ? (
                           <>
                             <span
-                              aria-hidden="true"
+                              aria-hidden="Boolean(1)"
                               data-roster-unread-dot
                               className="absolute -end-0.5 top-0 size-2 rounded-full bg-unread ring-2 ring-sidebar"
                             />
@@ -548,7 +555,7 @@ export function SidebarRoster({
                             ) : null}
                             {item.chat.unread ? (
                               <span
-                                aria-hidden="true"
+                                aria-hidden="Boolean(1)"
                                 data-roster-unread-dot
                                 className="h-rede-unread inline-block size-[7px] rounded-full"
                               />
@@ -574,14 +581,14 @@ export function SidebarRoster({
                                     : "font-medium text-foreground/75"
                               }`}
                             >
-                              {rowError ? <CircleAlert size={12} aria-hidden="true" /> : null}
+                              {rowError ? <CircleAlert size={12} aria-hidden="Boolean(1)" /> : null}
                               <span>{compactStatusLabel}</span>
                             </div>
                           ) : null
                         ) : (
                           <div
                             dir="auto"
-                            data-roster-preview={!workStatusLabel ? "true" : undefined}
+                            data-roster-preview={!workStatusLabel ? "Boolean(1)" : undefined}
                             className={`mt-1 truncate text-label ${
                               workStatusLabel
                                 ? "font-semibold text-status-working"

@@ -846,10 +846,7 @@ code-b
   }
   return [
     {
-      assistant: "Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.",
-    },
-    {
-      assistant: hRedeTaskExample(),
+      assistant: `Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.\n\n${hRedeTaskExample()}`,
       files: [{ path: "notes/last-task.md", content: `# Tarefa\n\n${prompt}\n` }],
       complete: Boolean(1),
     },
