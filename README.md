@@ -22,11 +22,9 @@ AGENT_RUNTIME=scripted
 SANDBOX_PROVIDER=fake
 VITE_DEFAULT_UI_LOCALE=pt-BR
 DEMO_ACCOUNT_EMAIL=demo@hrede.example
-DEMO_ACCOUNT_PASSWORD=hrede-demo-exemplo
+# Escolha DEMO_ACCOUNT_PASSWORD no .env local (16 caracteres ou mais). Não commite.
 MCP_ALLOW_PRIVATE_ENDPOINT=true # pragma: allowlist secret
 ```
-
-`hrede-demo-exemplo` é uma senha fictícia de demonstração, não um segredo de produção.
 
 ```bash
 pnpm install
