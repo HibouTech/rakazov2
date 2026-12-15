@@ -97,7 +97,7 @@ export const MAIN_MODEL_PROVIDER_OPTIONS: ReadonlyArray<{
   apiLabel?: string;
 }> = [
   { provider: "openai-codex" },
-  { provider: "anthropic", auth: "sign-in" },
+  // H Rede: no Claude subscription sign-in. One person's plan cannot serve the group.
   { provider: "openai", apiLabel: "OpenAI API" },
   { provider: "anthropic", auth: "key", apiLabel: "Anthropic API" },
   { provider: "openrouter" },

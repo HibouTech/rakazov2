@@ -3,6 +3,7 @@ import type { Bot } from "@rakazo/contracts";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import { Bell, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
 import type { ComponentProps } from "react";
+import { HRedeMark } from "../../../components/brand/HRedeMark";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { WindowChrome } from "../../../components/WindowChrome";
 import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
@@ -97,6 +98,7 @@ export function SidebarHeader({
           )
         ) : null}
         {toggle}
+        {mini ? null : <HRedeMark className="app-no-drag" />}
       </div>
       {/* Fits beside the macOS window controls at the narrowest sidebar width. */}
       <div className={`relative flex items-center gap-1 ${mini ? "flex-col" : ""}`}>

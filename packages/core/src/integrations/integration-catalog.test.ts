@@ -88,6 +88,11 @@ describe("signInMcpServers", () => {
 describe("mcpSourcePresetsFor", () => {
   const ids = (webOrigin: string) => mcpSourcePresetsFor(webOrigin).map(({ id }) => id);
 
+  it("offers the simulated H Rede sources on every origin", () => {
+    expect(ids("http://127.0.0.1:5173")).toContain("h-rede-nucleo");
+    expect(ids("https://rakazo.self-hosted.example")).toContain("h-rede-jira");
+  });
+
   it("offers a service that limits sign-in origins only where it signs in", () => {
     expect(ids("https://app.rakazo.com")).toContain("postiz");
     expect(ids("http://127.0.0.1:5173")).toContain("postiz");

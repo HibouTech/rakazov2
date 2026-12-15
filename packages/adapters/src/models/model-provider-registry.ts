@@ -8,10 +8,7 @@ import type {
 import { GOOGLE_KEY_AUTHENTICATION_ERROR, MODEL_KEY_REJECTED_ERROR } from "@rakazo/contracts";
 import { readBoundedJsonResponse, requestDeadline } from "@rakazo/core";
 import type { PlanLimitsProvider } from "../billing/plan-limits-providers.js";
-import {
-  chatGptPlanLimitsProvider,
-  claudePlanLimitsProvider,
-} from "../billing/plan-limits-providers.js";
+import { chatGptPlanLimitsProvider } from "../billing/plan-limits-providers.js";
 import type { MediaModelList } from "../media/media-models.js";
 import { ANTIGRAVITY_SIGN_IN_COMMAND } from "../providers/agent-cli/antigravity/antigravity-agent.js";
 import {
@@ -224,18 +221,12 @@ export const modelProviders = {
   anthropic: {
     recommendedModel: "claude-haiku-5-5",
     reviewModel: "claude-haiku-5-5",
-    subscriptionModel: { id: "claude-opus-5-5", thinkingLevel: "low" },
+    // H Rede hides consumer Claude subscription sign-in (Anthropic does not allow one
+    // plan to serve other people). API keys stay. The name below is kept so existing
+    // translation catalogs still resolve; it is not offered as a sign-in.
     subscriptionName: subscriptionNames.anthropic.message,
     subscriptionNameId: subscriptionNames.anthropic.id,
     deployment: { keyEnv: "ANTHROPIC_API_KEY", defaultModel: "claude-sonnet-5-5" },
-    signIn: {
-      mode: "auth-url",
-      loginLabel: "Sign in with Claude",
-      hint: "Claude Pro/Max / key",
-      // Button + "Or paste an API key" already explain the choices; no extra paragraph.
-      billing: "",
-    },
-    planLimits: claudePlanLimitsProvider,
   },
   google: {
     recommendedModel: "gemini-4-hydrogen",

@@ -8,6 +8,7 @@ import {
   APPROVED_ACTION_NOT_RUN_ERROR,
   abortableDelay,
   BOT_MESSAGE_WAKE_CUE,
+  hRedeDemoReply,
   inferHandoffTargetName,
   MODEL_CONTEXT_TOO_SMALL_ERROR,
   MODEL_OUTPUT_CUT_ERROR,
@@ -198,6 +199,9 @@ export function inferScript(
   // keyword by chance ("crm" inside a cuid), so the branches key on the words alone.
   const words = peerMessage(prompt)?.text ?? prompt.replace(REPLY_CONTEXT, "");
   const lower = words.toLowerCase();
+  // H Rede demo: a scripted answer from the simulated connections, with source and date.
+  const hRede = hRedeDemoReply(words);
+  if (hRede) return [{ assistant: hRede, complete: Boolean(1) }];
   // In a group the words open with the mention that picked this bot.
   const page = /^(?:@\S+\s+)?call save_page with (.+?)(?:\nthen say ([\s\S]+))?$/s.exec(
     words.trim(),

@@ -11,6 +11,7 @@ import {
   isLoopbackHost,
   McpRemoteEndpointSchema,
 } from "@rakazo/contracts";
+import { hRedeMockPresets } from "./h-rede-demo.js";
 import { MCP_SOURCE_PRESETS } from "./mcp-source-presets.js";
 
 /** The presets a deployment at `webOrigin` can connect, given the integration providers it has
@@ -20,12 +21,14 @@ export function mcpSourcePresetsFor(
   configuredProviders: readonly string[] = [],
 ): McpSourcePreset[] {
   const { origin, hostname } = new URL(webOrigin);
-  return MCP_SOURCE_PRESETS.flatMap(({ signInOrigins, replacedBy, ...preset }) =>
+  const presets = MCP_SOURCE_PRESETS.flatMap(({ signInOrigins, replacedBy, ...preset }) =>
     (!signInOrigins || signInOrigins.includes(origin) || isLoopbackHost(hostname)) &&
     !(replacedBy && configuredProviders.includes(replacedBy))
       ? [preset]
       : [],
   );
+  // H Rede mocks sit with the other one-step sources. They need no account.
+  return [...hRedeMockPresets(webOrigin), ...presets];
 }
 
 const catalogKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");

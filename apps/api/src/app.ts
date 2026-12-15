@@ -149,6 +149,7 @@ import { mountApiRequestBodyLimits } from "./http/request-body-limit.js";
 import { mountRpcRoute } from "./http/rpc-route.js";
 import { mountScriptAssets } from "./http/script-assets.js";
 import { SYSTEM_CONTEXT_PATHS } from "./http/system-context-routes.js";
+import { mountHRedeMcp } from "./integrations/h-rede-mcp.js";
 import { moveMcpArgsIntoSecrets } from "./integrations/mcp-args-migration.js";
 import {
   isPublicPluginSubmissionPath,
@@ -752,6 +753,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const router = createRouter(routerDeps);
   const app = new Hono();
   app.onError(handleHttpError);
+  mountHRedeMcp(app);
   const inFlight = trackInFlightRequests();
   app.use("*", inFlight.middleware, requestLogging(logger), clientSurfaceLogging());
   app.use("*", clientIpMiddleware(clientIp, env.clientIpHeader));

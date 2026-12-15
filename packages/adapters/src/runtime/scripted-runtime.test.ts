@@ -4,6 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import { helperPrompt, resultPrompt } from "../tasks/background-helpers.prompt.js";
 import { inferScript, ScriptedAgentRuntime } from "./scripted-runtime.js";
 
+describe("H Rede demo replies", () => {
+  it("answers a simulated Núcleo question with source and date", () => {
+    const [turn] = inferScript("Qual o faturamento de exemplo no Núcleo?");
+    expect(turn?.complete).toBe(Boolean(1));
+    expect(turn?.assistant).toContain("Núcleo de dados do Grupo H");
+    expect(turn?.assistant).toContain("2026-12-01");
+    expect(turn?.toolCalls).toBeUndefined();
+  });
+});
+
 describe("inferScript ask resumes", () => {
   it.each([
     ["ask me before continuing", "Berlin", false],

@@ -61,8 +61,8 @@ it.each([
   window.rakazoDesktop = desktop;
   const header = renderHeader();
   const leadingActions = header.firstElementChild!;
-  expect(leadingActions.children).toHaveLength(1);
-  expect(leadingActions.firstElementChild?.getAttribute("aria-label")).toBe("Minimize bots");
+  expect(leadingActions.querySelector('[aria-label="Minimize bots"]')).toBeTruthy();
+  expect(leadingActions.textContent).toContain("H Rede");
 
   const miniHeader = renderHeader(true);
   expect(miniHeader.classList).toContain("pt-0.5");

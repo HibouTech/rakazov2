@@ -370,12 +370,9 @@ describe("Pi model catalog", () => {
     const grok = catalog.find((entry) => entry.provider === "xai");
     expect(grok?.signIn).toBe("device-code");
     const claude = catalog.find((entry) => entry.provider === "anthropic");
-    expect(claude).toMatchObject({
-      signIn: "auth-url",
-      authHint: "Claude Pro/Max / key",
-      oauthLabel: "Sign in with Claude",
-      billing: "",
-    });
+    // H Rede does not offer consumer Claude subscription sign-in.
+    expect(claude?.signIn).toBeUndefined();
+    expect(claude?.auth === "api-key" || claude?.auth === "both").toBe(Boolean(1));
     expect(scriptedCatalogEntry.provider).toBe("scripted");
   });
 
