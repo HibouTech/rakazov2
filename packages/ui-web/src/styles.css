@@ -28,7 +28,7 @@
 @source "./**/*.{ts,tsx}";
 
 /* The approved day view fills the chat column; the floating header would cover the greeting.
-   Phones keep the header so Open navigation stays reachable. */
+   Phones keep a centered chip. The jump control stays off the day, above the composer. */
 @media (min-width: 768px) {
   main:has([data-h-day]) [data-testid="chat-header"] {
     display: none;
@@ -39,6 +39,14 @@
   }
   [data-testid="transcript"]:has([data-h-flow]) {
     padding-bottom: 220px;
+  }
+}
+[data-transcript-frame]:has([data-h-day]) [data-jump-latest] {
+  display: none;
+}
+@media (max-width: 767px) {
+  [data-jump-latest] {
+    bottom: 0.75rem;
   }
 }
 

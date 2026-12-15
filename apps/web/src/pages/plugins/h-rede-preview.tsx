@@ -6,6 +6,18 @@ import { useState } from "react";
 
 type Filter = "all" | "grupo" | "dia";
 
+function holdGroup(title: string) {
+  const mark = "Grupo H";
+  const at = title.lastIndexOf(mark);
+  if (at < 0) return title;
+  return (
+    <>
+      {title.slice(0, at)}
+      <span className="whitespace-nowrap">{mark}</span>
+    </>
+  );
+}
+
 function Level({ card }: { card: HRedeCard }) {
   return (
     <span className={`lv l${card.level}`}>
@@ -47,7 +59,7 @@ function Card({ card, onOpen }: { card: HRedeCard; onOpen: () => void }) {
       <span className={card.ours ? "mg ours" : "mg"}>{card.initials}</span>
       <div className="tt">
         <b>
-          {card.title}
+          {holdGroup(card.title)}
           {card.status === "expired" ? <span className="pill hard">Expirou</span> : null}
           {card.badge ? <em>{card.badge}</em> : null}
         </b>
@@ -120,7 +132,7 @@ export function HRedePreviewSection({
                 <img src="/h/svg/h-mark-inverse.svg" alt="" />
               </span>
               <div className="tt">
-                <b>{nucleo.title}</b>
+                <b>{holdGroup(nucleo.title)}</b>
                 <p>{nucleo.blurb}</p>
                 <div className="meta">
                   <span className="tag">Exemplo</span>

@@ -55,11 +55,13 @@ export function ChatHeader({
           data-navigation-trigger=""
           aria-label={t`Open navigation`}
           onClick={onOpenNavigation}
-          className="app-no-drag md:hidden"
+          className="app-no-drag hidden"
         >
           <Menu strokeWidth={1.75} className="size-4" />
         </Button>
-        <MessagePinsMenu />
+        <span className="max-md:hidden">
+          <MessagePinsMenu />
+        </span>
       </div>
       {/* With no bot or group the chip has nothing to open, so it is left out. */}
       {inGroup || active ? (
@@ -96,7 +98,7 @@ export function ChatHeader({
       ) : (
         <div />
       )}
-      <div className="flex items-center justify-self-end gap-2">
+      <div className="flex items-center justify-self-end gap-2 max-md:hidden">
         {meetingsEnabled && !inGroup && active ? (
           <MeetingsControl key={active.id} botId={active.id} />
         ) : null}

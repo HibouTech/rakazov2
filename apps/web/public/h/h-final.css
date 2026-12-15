@@ -350,7 +350,8 @@ svg.i.s14{width:14px;height:14px}svg.i.s13{width:13px;height:13px}svg.i.s18{widt
   .ic .conn .ct{display:none}
   .ic{padding:14px;gap:12px}
   .search{margin-top:14px}
-  .sec{margin:22px 0 10px}
+  .sec{margin:22px 0 10px;flex-direction:column;align-items:flex-start;gap:2px}
+  .sec h2{white-space:nowrap}
   .login{grid-template-columns:1fr}
   .lgr{display:none}
   .lgl{padding:20px 20px 18px}
@@ -362,6 +363,13 @@ svg.i.s14{width:14px;height:14px}svg.i.s13{width:13px;height:13px}svg.i.s18{widt
   .modal h3{padding-top:28px}
   .nm{margin:18px 20px 0}.lbl{margin:20px 20px 8px}.pickg{margin:0 14px}
   .mf{padding:16px 20px 28px}.mf .ghost{display:none}.mf .sp{display:none}.mf .btn{flex:1}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id amount" "line line";height:auto;min-height:52px;align-items:center;column-gap:12px;row-gap:2px;padding:8px 0}
+  .row b{grid-area:id;white-space:nowrap}
+  .row .sep{display:none}
+  .row .mu{grid-area:line}
+  .row .r{grid-area:amount;margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .li .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ic .stt,.nucleo .stt{white-space:nowrap}
 }
 }
 

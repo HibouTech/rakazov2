@@ -181,7 +181,10 @@ export function HDayView({
                   {brief.proposals.map((row) => (
                     <div className="row" key={row.id}>
                       <b>{row.id}</b>
-                      <span className="mu">· {row.line}</span>
+                      <span className="sep" aria-hidden={Boolean(1)}>
+                        ·
+                      </span>
+                      <span className="mu">{row.line}</span>
                       <span className="r">{row.amount}</span>
                     </div>
                   ))}

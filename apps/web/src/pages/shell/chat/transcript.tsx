@@ -628,7 +628,7 @@ export const Transcript = memo(function Transcript({
       if (element?.querySelector("[data-h-day]")) {
         element.scrollTop = 0;
         following.current = false;
-        setAtEnd(false);
+        setAtEnd(Boolean(1));
       } else {
         snapToEnd();
       }
@@ -675,7 +675,7 @@ export const Transcript = memo(function Transcript({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1">
+    <div className="relative flex min-h-0 flex-1" data-transcript-frame="">
       <ImageGalleryProvider images={galleryImages}>
         <div
           ref={scrollRef}
@@ -976,6 +976,7 @@ export const Transcript = memo(function Transcript({
         ref={jumpButtonRef}
         variant="floating"
         size="icon-lg"
+        data-jump-latest=""
         aria-label={t`Jump to latest`}
         aria-hidden={atEnd}
         tabIndex={atEnd ? -1 : 0}
