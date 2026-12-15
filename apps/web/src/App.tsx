@@ -279,7 +279,7 @@ function SessionApp() {
             <Routes>
               <Route
                 path="/"
-                element={user ? <Navigate to="/h" replace /> : <DefaultAuthRedirect next={next} />}
+                element={user ? <Navigate to="/app" replace /> : <DefaultAuthRedirect next={next} />}
               />
               {["/sign-in", "/sign-in/email"].map((path) => (
                 <Route
@@ -287,7 +287,7 @@ function SessionApp() {
                   path={path}
                   element={
                     user && !isAddingAccount(user.id) ? (
-                      <Navigate to={next ?? "/h"} replace />
+                      <Navigate to={next ?? "/app"} replace />
                     ) : (
                       <AuthPage key={path} mode="in" addingAccount={Boolean(user)} />
                     )
