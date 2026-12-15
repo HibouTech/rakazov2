@@ -62,6 +62,7 @@ import type { ImportSetupTarget } from "../bots/import-setup-card";
 import { PointPanelContext } from "../point-ask/point-panel-context";
 import { isEditableTarget } from "../shell-shortcuts";
 import { TimeSeparator, UnreadDivider } from "./chat-context";
+import { HRedeHero } from "./h-rede-hero";
 import type { GalleryImage } from "./image-gallery";
 import { galleryImageKey, ImageGalleryProvider } from "./image-gallery";
 import { MessageReactionChips } from "./message-reaction-chips";
@@ -760,6 +761,9 @@ export const Transcript = memo(function Transcript({
               {loadingOlder ? <Spinner aria-label={t`Loading…`} /> : null}
               {t`Load earlier messages`}
             </Button>
+          ) : null}
+          {"botId" in artifactTarget && peerBot(artifactTarget.botId)?.name === "H" ? (
+            <HRedeHero />
           ) : null}
           {shownItems.map((item) => {
             if (item.kind === "voiceChat") {

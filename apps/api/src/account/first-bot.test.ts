@@ -53,8 +53,8 @@ describe("ensureFirstBot", () => {
     expect(deps.createBot).toHaveBeenCalledWith(
       actor,
       expect.objectContaining({
-        name: "Assistente H",
-        color: "#ffc844",
+        name: "H",
+        color: "#0D0D0D",
         spawnKey: FIRST_BOT_SPAWN_KEY,
       }),
     );
@@ -89,7 +89,12 @@ describe("ensureFirstBot", () => {
         where: {
           spaceId: "space-1",
           archivedAt: null,
-          OR: [{ spawnKey: FIRST_BOT_SPAWN_KEY }, { name: "Assistente H" }, { name: "Chief" }],
+          OR: [
+            { spawnKey: FIRST_BOT_SPAWN_KEY },
+            { name: "H" },
+            { name: "Assistente H" },
+            { name: "Chief" },
+          ],
         },
       }),
     );

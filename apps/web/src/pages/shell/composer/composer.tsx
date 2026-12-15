@@ -917,9 +917,11 @@ const ComposerBody = memo(function Composer({
               disabled={disabled}
               placeholder={
                 showComposerPlaceholder
-                  ? activeName
-                    ? t`Message ${activeName}`
-                    : t`Message…`
+                  ? activeName === "H"
+                    ? "Pergunte ao H"
+                    : activeName
+                      ? t`Message ${activeName}`
+                      : t`Message…`
                   : undefined
               }
               aria-label={activeName ? t`Message ${activeName}` : t`Message`}
@@ -962,6 +964,11 @@ const ComposerBody = memo(function Composer({
           onStop={() => void onStop()}
         />
       </div>
+      {activeName === "H" ? (
+        <p className="h-rede-muted pointer-events-none mt-2 text-center text-[12px] leading-4 font-medium tracking-[0.02em] max-[600px]:hidden">
+          Prévia com dados de exemplo · cada número mostra fonte e data da carga
+        </p>
+      ) : null}
     </fieldset>
   );
 });

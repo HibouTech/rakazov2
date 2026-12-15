@@ -4,8 +4,8 @@ import type { PrismaClient } from "@rakazo/db";
 import { BotCreationLockedError, runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 
-const FIRST_BOT_NAME = "Assistente H";
-const FIRST_BOT_COLOR = "#ffc844";
+const FIRST_BOT_NAME = "H";
+const FIRST_BOT_COLOR = "#0D0D0D";
 /** Also the key earlier web clients created it with, so their Chief is found, never duplicated. */
 
 type BotCreate = {
@@ -50,7 +50,12 @@ async function existingFirstBot(prisma: PrismaClient, actor: Actor): Promise<str
     where: {
       spaceId: actor.spaceId,
       archivedAt: null,
-      OR: [{ spawnKey: FIRST_BOT_SPAWN_KEY }, { name: FIRST_BOT_NAME }, { name: "Chief" }],
+      OR: [
+        { spawnKey: FIRST_BOT_SPAWN_KEY },
+        { name: FIRST_BOT_NAME },
+        { name: "Assistente H" },
+        { name: "Chief" },
+      ],
     },
     select: { id: true, spawnKey: true },
     orderBy: { createdAt: "asc" },

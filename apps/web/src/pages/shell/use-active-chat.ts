@@ -30,8 +30,8 @@ export function useActiveChat({
         // With no chat named, open one that's in the list, not a snoozed one.
         bots.find((b) => !chatSnoozed(b, now)) ??
         bots[0]);
-  // Ink bubble, white text. The bot color does not paint the person's messages.
-  const userBubble = active ? { background: "#0D0D0D", foreground: "#FFFFFF" } : undefined;
+  // Yellow fill, dark ink. The bot color does not paint the person's messages.
+  const userBubble = active ? { background: "#FFC844", foreground: "#0D0D0D" } : undefined;
   const activeGroup = groups.find((group) => group.id === groupId);
   const activeBotId = useRef<string | undefined>(inGroup ? undefined : active?.id);
   activeBotId.current = inGroup ? undefined : active?.id;

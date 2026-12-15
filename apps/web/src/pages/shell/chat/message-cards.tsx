@@ -81,7 +81,7 @@ export function ChoiceCard({
 
   return (
     <div className="flex justify-start">
-      <BuiCard className="relative w-[420px] max-w-full px-[18px] py-[14px]">
+      <BuiCard className="relative w-[392px] max-w-full rounded-[20px] rounded-es-[6px] bg-muted px-4 pt-4 pb-2.5">
         {!block.answerId ? (
           <Button
             variant="ghost"
@@ -106,6 +106,7 @@ export function ChoiceCard({
               key={option.id}
               letter={option.letter}
               selected={block.answerId ? block.answerId === option.id : undefined}
+              dimmed={Boolean(block.answerId) && block.answerId !== option.id}
               disabled={Boolean(block.answerId) || pending}
               onClick={() => answer.run({ optionId: option.id })}
             >

@@ -67,12 +67,12 @@ export function parseBotAvatar(
 } {
   const parsed = parseBotAvatarValue(rawColor);
   if (parsed.kind === "image") {
-    return { color: "#F97316", isImage: true, imageUrl: parsed.imageUrl };
+    return { color: "#0D0D0D", isImage: Boolean(1), imageUrl: parsed.imageUrl };
   }
   if (parsed.kind === "shape") {
     return { color: parsed.color, shapeIndex: parsed.shapeIndex, isImage: false };
   }
-  return { color: parsed.kind === "color" ? parsed.color : rawColor || "#F97316", isImage: false };
+  return { color: parsed.kind === "color" ? parsed.color : rawColor || "#0D0D0D", isImage: false };
 }
 
 const AVATAR_HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -94,7 +94,7 @@ export interface BotAvatarProps {
 }
 
 export const BotAvatar = memo(function BotAvatar({
-  color = "#F97316",
+  color = "#0D0D0D",
   avatarSet,
   activity,
   size = 36,
@@ -228,13 +228,13 @@ function LiveLogoAvatar({
   return <LogoAvatar {...props} activity={activity} />;
 }
 
-const H_MARK_COLORS = new Set(["#ff781c", "#f97316", "#ffc844", "#ffaf38"]);
+const H_MARK_COLORS = new Set(["#0d0d0d", "#ffc844"]);
 
 function isHMark(hex: string) {
   return H_MARK_COLORS.has(hex.toLowerCase());
 }
 
-/** Yellow tile with a dark H. Replaces the orange drop for the H Rede bot. */
+/** The H agent wears the orb, not an orange drop. */
 function HMarkAvatar({
   identity,
   size,
@@ -247,20 +247,14 @@ function HMarkAvatar({
   className?: string;
 }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden={Boolean(1)}
+    <img
+      src="/brand/h-orb-avatar.svg"
+      alt=""
       data-bot={identity}
-      data-working={isWorking}
-      className={cn("rakazo-h-mark overflow-visible select-none", className)}
-      style={{ width: size, height: size, flex: "none" }}
-    >
-      <rect width="32" height="32" rx="8" className="fill-primary" />
-      <path
-        className="fill-primary-foreground"
-        d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z"
-      />
-    </svg>
+      data-working={isWorking ? "" : undefined}
+      className={cn("h-rede-orb shrink-0 select-none", className)}
+      style={{ width: size, height: size }}
+    />
   );
 }
 

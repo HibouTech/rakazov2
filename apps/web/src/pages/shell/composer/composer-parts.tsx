@@ -352,6 +352,8 @@ export function ComposerActions({
   const callLabel = voiceCall?.active ? t`Open call` : t`Start voice chat`;
   const sendClassName =
     "shrink-0 rounded-full bg-primary text-primary-foreground transition-transform hover:bg-primary-hover active:scale-95 disabled:bg-primary-disabled disabled:text-foreground/30 disabled:opacity-100";
+  const voiceClassName =
+    "h-rede-voice shrink-0 size-[38px] rounded-full transition-transform active:scale-[0.98]";
   const voice = showTalk === "voice" && !talkDisabled;
   const sendButton = (
     <Button
@@ -359,7 +361,7 @@ export function ComposerActions({
       aria-label={voice ? t`Talk hands-free` : t`Send`}
       disabled={voice ? false : sendDisabled}
       onClick={voice ? talk.startHandsFree : onSend}
-      className={sendClassName}
+      className={voice ? voiceClassName : sendClassName}
     >
       {voice ? <AudioLines size={16} strokeWidth={2.2} /> : <ArrowUp size={16} strokeWidth={2.2} />}
     </Button>
@@ -384,7 +386,7 @@ export function ComposerActions({
                 data-voice-ready={voiceCall.ready ? "" : undefined}
                 disabled={sending || Boolean(talk.recording) || talk.transcribing}
                 onClick={voiceCall.open}
-                className={sendClassName}
+                className={voiceClassName}
               >
                 <AudioLines className="size-[18px]" strokeWidth={2.4} />
               </Button>

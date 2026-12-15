@@ -12,12 +12,12 @@
   --popover-foreground: #f4f4f4;
   --glass-fill: #2c2c2e;
   --glass-stroke: #fcfcfc26;
-  --primary: #ffc844;
+  --primary: #f4f4f4;
   --primary-foreground: #0d0d0d;
-  --secondary: #f4f4f414;
+  --secondary: #232323;
   --secondary-foreground: #f4f4f4;
-  --chat-user: #0d0d0d;
-  --chat-user-foreground: #ffffff;
+  --chat-user: #ffc844;
+  --chat-user-foreground: #0d0d0d;
   --muted: #1c1c1c;
   --muted-foreground: #a8a8a8;
   --faint-foreground: #a8a8a8;
@@ -27,9 +27,9 @@
   --destructive-fill: #cf2e2e;
   --destructive-foreground: #ffffff;
   --border: #2a2a2a;
-  --input: #f4f4f438;
-  --ring: #f4f4f4;
-  --sidebar: #121212;
+  --input: #3a3a3a;
+  --ring: #ffffff;
+  --sidebar: #0d0d0d;
   --sidebar-foreground: #f4f4f4;
   --sidebar-border: #2a2a2a;
   --sidebar-accent: #f4f4f414;
@@ -52,14 +52,14 @@
   --page-tile: #343434;
   --page-tile-edge: #414141;
   --page-tile-line: #626262;
-  --primary-hover: #ffd56a;
-  --primary-disabled: #ffc84433;
+  --primary-hover: #dbdbdb;
+  --primary-disabled: #f4f4f433;
   --radius: 0.75rem;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --background: #f4f4f4;
+  --background: #ffffff;
   --dialog: #ffffff;
   --foreground: #0d0d0d;
   --card: #ffffff;
@@ -68,15 +68,15 @@
   --popover-foreground: #0d0d0d;
   --glass-fill: #ffffff;
   --glass-stroke: #14141416;
-  --primary: #ffc844;
-  --primary-foreground: #0d0d0d;
+  --primary: #0d0d0d;
+  --primary-foreground: #ffffff;
   --secondary: #f0f0f0;
   --secondary-foreground: #0d0d0d;
-  --chat-user: #0d0d0d;
-  --chat-user-foreground: #ffffff;
-  --muted: #f0f0f0;
-  --muted-foreground: #5c5c5c;
-  --faint-foreground: #5c5c5c;
+  --chat-user: #ffc844;
+  --chat-user-foreground: #0d0d0d;
+  --muted: #f4f4f4;
+  --muted-foreground: #6a6a6a;
+  --faint-foreground: #6a6a6a;
   --accent: #0d0d0d0f;
   --accent-foreground: #0d0d0d;
   --destructive: #b42323;
@@ -108,7 +108,7 @@
   --page-tile: #ececee;
   --page-tile-edge: #dadadd;
   --page-tile-line: #a1a1a6;
-  --primary-hover: #f0b82a;
-  --primary-disabled: #ffc84455;
+  --primary-hover: #262626;
+  --primary-disabled: #0d0d0d33;
   --radius: 0.75rem;
 }

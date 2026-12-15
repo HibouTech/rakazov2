@@ -26,6 +26,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import { PluginRow, pluginSelection } from "../../components/integrations/plugin-marketplace";
 import { useSpaceQueries } from "../../lib/query/query";
+import { H_REDE_PREVIEW_CATEGORY, HRedePreviewSection } from "./h-rede-preview";
 import type { TileContext } from "./parts";
 import { CatalogTile } from "./parts";
 import type { CatalogBrowse } from "./use-catalog-browse";
@@ -255,11 +256,26 @@ export function PluginBrowse({
     );
   }
 
+  const previewPresets = presets.filter((preset) => preset.id.startsWith("h-rede-"));
+  const otherPresets = presets.filter((preset) => !preset.id.startsWith("h-rede-"));
+  if (category === H_REDE_PREVIEW_CATEGORY) {
+    return <HRedePreviewSection presets={previewPresets} catalog={catalog} onOpen={onOpenPreset} />;
+  }
   return (
     <div>
-      {presets.length ? (
+      {!category && !searching ? (
+        <HRedePreviewSection
+          presets={previewPresets}
+          catalog={[
+            ...catalog,
+            ...plugins.map((entry) => ({ name: entry.name, logo: entry.logo ?? null })),
+          ]}
+          onOpen={onOpenPreset}
+        />
+      ) : null}
+      {otherPresets.length ? (
         <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {presets.map((preset) => (
+          {otherPresets.map((preset) => (
             <PluginRow
               key={preset.id}
               name={preset.name}

@@ -101,7 +101,7 @@ export function OnboardingChecklist({
   return (
     <section
       data-testid="onboarding-checklist"
-      className="mx-2.5 rounded-xl border border-border bg-card px-2.5 py-2.5 text-card-foreground"
+      className="mx-1 rounded-2xl bg-card px-3.5 pt-3.5 pb-2.5 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04),0_2px_12px_rgba(0,0,0,0.06)]"
     >
       <div className="flex items-center gap-1.5">
         <button
@@ -133,9 +133,9 @@ export function OnboardingChecklist({
         </Button>
       </div>
 
-      <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+      <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full rounded-full bg-foreground transition-[width] duration-300"
+          className="h-rede-bar h-full rounded-full transition-[width] duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -160,8 +160,8 @@ export function OnboardingChecklist({
                   className={cn(
                     "grid size-4 shrink-0 place-items-center rounded-full border",
                     step.completed
-                      ? "border-transparent bg-success text-background"
-                      : "border-muted-foreground/40",
+                      ? "border-transparent bg-foreground text-background"
+                      : "border-input",
                   )}
                 >
                   {step.completed ? <Check className="size-2.5 stroke-[3]" /> : null}

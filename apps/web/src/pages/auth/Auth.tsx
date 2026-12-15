@@ -18,7 +18,6 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { EMAIL_CODE_LENGTH, EmailCodeInput } from "../../components/account/EmailCodeInput";
 import { PasskeySignIn, usePasskeySignIn } from "../../components/account/PasskeySignIn";
 import { SocialSignInButtons } from "../../components/account/SocialSignInButtons";
-import { HRedeMark } from "../../components/brand/HRedeMark";
 import { WindowChrome } from "../../components/WindowChrome";
 import { cancelAddingAccount } from "../../lib/auth/account-switching";
 import { authClient } from "../../lib/auth/auth";
@@ -38,8 +37,8 @@ import { clearSpaceSelection } from "../../lib/query/rpc";
 import { authErrorText, credentialIssueText } from "../../lib/query/user-error";
 import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
-const fieldClass = "mt-2";
-export const submitClass = "mt-3 w-full";
+const fieldClass = "h-rede-ring mt-1.5 h-12 rounded-xl bg-card";
+export const submitClass = "mt-5 h-12 w-full rounded-full text-[15px] font-medium";
 
 export function AuthPage({
   mode,
@@ -516,6 +515,8 @@ export function AuthPage({
     <AuthFrame
       onSubmit={submit}
       title={title}
+      subtitle={mode === "in" ? "Os números do grupo, numa conversa." : undefined}
+      preview={mode === "in"}
       surface={presented}
       leading={
         presented && emailStep ? (
@@ -667,7 +668,7 @@ export function AuthPage({
                         value={email}
                         onChange={(event) => updateEmail(event.target.value)}
                         onBlur={() => setEmailBlurred(true)}
-                        placeholder={t`Your email address`}
+                        placeholder={mode === "in" ? "voce@empresa.com.br" : t`Your email address`}
                         type="email"
                         required
                         size="xl"
@@ -687,7 +688,7 @@ export function AuthPage({
                         autoComplete={mode === "in" ? "current-password" : "new-password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={t`Password`}
+                        placeholder={mode === "in" ? "Sua senha" : t`Password`}
                         type="password"
                         required={!useCode}
                         minLength={mode === "up" ? MIN_PASSWORD_LENGTH : undefined}
@@ -745,7 +746,7 @@ export function AuthPage({
                       variant="outline"
                       size="xl"
                       disabled={pending}
-                      className={submitClass}
+                      className="mt-2.5 h-12 w-full rounded-full border border-border bg-card text-[15px] font-medium shadow-none"
                       onClick={() => reset.demoAccount && void signInAsDemo(reset.demoAccount)}
                     >
                       <Trans>Sign in with demo account</Trans>
@@ -891,12 +892,16 @@ export function PasswordResetPage() {
 
 export function AuthFrame({
   title,
+  subtitle,
+  preview = false,
   surface = false,
   leading,
   onSubmit,
   children,
 }: {
   title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  preview?: boolean;
   surface?: boolean;
   leading?: React.ReactNode;
   onSubmit: (event: React.FormEvent) => void;
@@ -907,7 +912,7 @@ export function AuthFrame({
   const hasWindowChrome = windowChromeKind(desktop) !== "none";
   return (
     <div
-      className="flex min-h-full flex-col bg-background text-foreground"
+      className="h-rede-auth relative flex min-h-full flex-col text-foreground"
       data-rakazo-surface="auth"
     >
       {hasWindowChrome ? (
@@ -915,35 +920,43 @@ export function AuthFrame({
           <WindowChrome />
         </div>
       ) : null}
-      <div className="flex flex-1 items-center justify-center px-6 pb-16">
+      <div className="flex flex-1 items-center justify-center px-6 py-16">
         <form
           onSubmit={onSubmit}
           className={
             surface
               ? "flex w-full max-w-[520px] flex-col rounded-3xl border border-border bg-card px-8 pt-8 pb-9 shadow-sm"
-              : "flex w-full max-w-[460px] flex-col items-center"
+              : "flex w-[360px] max-w-full flex-col"
           }
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            <HRedeMark markClassName="size-16" className="gap-3" />
-            <p className="mt-3 text-center text-label text-muted-foreground">
-              Baseado no Rakazo. Licença Apache-2.0.
-            </p>
+            <span className="sr-only">H Rede</span>
+            <img src="/brand/h-orb.svg" alt="" className="h-rede-orb mx-auto size-[120px]" />
             <h1
               aria-live="polite"
-              className={
-                surface
-                  ? "mt-5 mb-6 text-balance text-center text-display font-medium tracking-tight"
-                  : "mt-7 mb-9 text-balance text-center text-display font-medium tracking-tight"
-              }
+              className="mt-5 text-center font-sans text-[32px] leading-10 font-bold tracking-[-0.03em] max-[600px]:text-[28px] max-[600px]:leading-[34px]"
             >
               {title}
             </h1>
+            {subtitle ? (
+              <p className="h-rede-muted mt-1.5 text-center text-[15px] leading-[22px]">
+                {subtitle}
+              </p>
+            ) : null}
           </div>
           {children}
+          {preview ? (
+            <p className="h-rede-tag mt-7 inline-flex items-center gap-1.5 self-center rounded-full px-2.5 py-0.5 text-[12px] leading-4 font-medium tracking-[0.02em]">
+              <span aria-hidden className="h-rede-dot size-1.5 rounded-full" />
+              Prévia · dados de exemplo
+            </p>
+          ) : null}
         </form>
       </div>
+      <p className="h-rede-muted pointer-events-none absolute inset-x-0 bottom-5 text-center text-[12px] leading-4 font-medium tracking-[0.02em]">
+        Baseado no Rakazo · Apache-2.0
+      </p>
       {server ? (
         <div className="flex justify-center pb-6">
           <Button type="button" variant="text" size="sm" onClick={() => void server.change()}>

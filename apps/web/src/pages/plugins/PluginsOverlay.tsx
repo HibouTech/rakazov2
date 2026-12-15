@@ -36,7 +36,7 @@ import {
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";
 import type {
   ManagedAppLink,
@@ -53,6 +53,7 @@ import { AddMenu } from "./add-menu";
 import { ConnectorDetail } from "./connector-detail";
 import { DomainSearch, useDomainSearch } from "./domain-search";
 import { GithubImport } from "./github-import";
+import { H_REDE_PREVIEW_CATEGORY } from "./h-rede-preview";
 import { ManageView } from "./manage-view";
 import type { TileContext } from "./parts";
 import { ViewTitle } from "./parts";
@@ -444,7 +445,11 @@ export function PluginsOverlay({
         if (!open) onClose();
       }}
     >
-      <DialogContent showCloseButton={false} size="2xl" className="bg-card">
+      <DialogContent
+        showCloseButton={false}
+        size="2xl"
+        className="bg-card sm:h-[min(780px,90vh)] sm:max-w-[880px] sm:rounded-3xl"
+      >
         <DialogHeader className="flex-row flex-wrap items-start gap-2 px-8 pt-7">
           <DialogTitle className="mr-auto text-heading2 text-foreground">
             <Trans>Integrations</Trans>
@@ -527,24 +532,51 @@ export function PluginsOverlay({
               aria-label={t`Search apps`}
               placeholder={t`Search apps`}
               size="xl"
+              className="h-rede-search border-0 shadow-none"
             />
             {categories.length >= 2 || category ? (
               <div className="flex flex-wrap gap-2" data-testid="integration-categories">
-                {[null, ...categories.slice(0, CHIP_COUNT)].map((name) => (
-                  <Button
-                    key={name ?? "all"}
-                    type="button"
-                    variant={category === name ? "default" : "secondary"}
-                    aria-pressed={category === name}
-                    className="rounded-full px-3.5 text-body-sm"
-                    onClick={() => {
-                      setCategory(name);
-                      setPluginCount(PLUGIN_PAGE_SIZE);
-                    }}
-                  >
-                    {name ? categoryLabel(name) : <Trans>All</Trans>}
-                  </Button>
-                ))}
+                {[null, ...categories.slice(0, CHIP_COUNT)].map((name) =>
+                  name ? (
+                    <Button
+                      key={name}
+                      type="button"
+                      variant={category === name ? "default" : "secondary"}
+                      aria-pressed={category === name}
+                      className="rounded-full px-3.5 text-body-sm"
+                      onClick={() => {
+                        setCategory(name);
+                        setPluginCount(PLUGIN_PAGE_SIZE);
+                      }}
+                    >
+                      {categoryLabel(name)}
+                    </Button>
+                  ) : (
+                    <Fragment key="all">
+                      <Button
+                        type="button"
+                        variant={category === null ? "default" : "secondary"}
+                        aria-pressed={category === null}
+                        className="rounded-full px-3.5 text-body-sm"
+                        onClick={() => {
+                          setCategory(null);
+                          setPluginCount(PLUGIN_PAGE_SIZE);
+                        }}
+                      >
+                        <Trans>All</Trans>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={category === H_REDE_PREVIEW_CATEGORY ? "default" : "secondary"}
+                        aria-pressed={category === H_REDE_PREVIEW_CATEGORY}
+                        className="rounded-full px-3.5 text-body-sm"
+                        onClick={() => setCategory(H_REDE_PREVIEW_CATEGORY)}
+                      >
+                        Simulados 5
+                      </Button>
+                    </Fragment>
+                  ),
+                )}
                 {categories.length > CHIP_COUNT ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger

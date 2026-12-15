@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { createAuth } from "@rakazo/auth";
 import { bootstrapUserSpace, createDb, runAsSystem } from "@rakazo/db";
 
-const ASSISTANT = "Assistente H";
-const BRAND = "#ffc844";
+const ASSISTANT = "H";
+const BRAND = "#0D0D0D";
 
 /** Creates the shared demo login on boot when DEMO_ACCOUNT_EMAIL is set. Idempotent. */
 export async function seedDemoAccount(env: {
@@ -52,7 +52,7 @@ export async function seedDemoAccount(env: {
       }
       await bootstrapUserSpace(prisma, { id: userId });
       await prisma.bot.updateMany({
-        where: { userId, name: "Chief" },
+        where: { userId, name: { in: ["Chief", "Assistente H"] } },
         data: { name: ASSISTANT, color: BRAND },
       });
       await prisma.space.updateMany({

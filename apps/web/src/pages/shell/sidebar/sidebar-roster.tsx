@@ -330,7 +330,7 @@ export function SidebarRoster({
                     : item.kind === "group"
                       ? item.chat.members
                       : [];
-                const avatarSize = tiles ? 56 : mini ? 40 : compact ? 28 : 38;
+                const avatarSize = tiles ? 56 : mini ? 40 : compact ? 28 : 30;
                 const avatar =
                   item.kind === "bot" ? (
                     <BotAvatar
@@ -457,8 +457,8 @@ export function SidebarRoster({
                             : "w-full gap-3 rounded-xl px-2.5 py-[10px]"
                     } text-start ${
                       selected || rosterDropKey === rowDropKey
-                        ? "bg-sidebar-accent"
-                        : "group-hover/row:bg-accent"
+                        ? "bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_2px_12px_rgba(0,0,0,0.06)]"
+                        : "group-hover/row:bg-card group-hover/row:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_2px_12px_rgba(0,0,0,0.06)]"
                     }`}
                   >
                     {mini || tiles ? (
@@ -550,7 +550,7 @@ export function SidebarRoster({
                               <span
                                 aria-hidden="true"
                                 data-roster-unread-dot
-                                className="inline-block h-2 w-2 rounded-full bg-unread"
+                                className="h-rede-unread inline-block size-[7px] rounded-full"
                               />
                             ) : null}
                           </div>
