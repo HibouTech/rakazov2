@@ -81,43 +81,45 @@ const EXAMPLE_AGENTS = [
     name: "Envio de propostas",
     color: "#0D0D0D::h_c-credito",
     line: "Quer enviar 3 propostas",
-    description: "need|Aguardando você para enviar 3 propostas à UY3|Dias úteis, 09:00",
+    description:
+      "need|Aguardando você para enviar 3 propostas à UY3|Dias úteis, 09:00|idle|Enviou 3 propostas às 09:05",
   },
   {
     name: "Relatório de parceiros",
     color: "#0D0D0D::h_a5",
     line: "Parou: pede login no 365",
-    description: "hard|Parou às 07:02 · o Microsoft 365 pediu login|Segundas, 07:00",
+    description:
+      "hard|Parou às 07:02 · o Microsoft 365 pediu login|Segundas, 07:00|work|Voltou a rodar",
   },
   {
     name: "Conciliação Celcoin",
     color: "#0D0D0D::h_a7",
     line: "Conciliando 86 de 140 TEDs",
-    description: `work|Conciliando 86 de 140 TEDs|Agora`,
+    description: "work|Conciliando 86 de 140 TEDs|Agora|work|Conciliando 122 de 140 TEDs",
   },
   {
     name: "Resumo do dia",
     color: "#0D0D0D::h_a4",
     line: "Lendo 41 e-mails",
-    description: "work|Lendo 41 e-mails|Dias úteis, 07:00",
+    description: "work|Lendo 41 e-mails|Dias úteis, 07:00|idle|4 e-mails separados",
   },
   {
     name: "Carteira de aplicações",
     color: "#0D0D0D::h_c-invest",
     line: "Atualizou às 08:10",
-    description: "idle|Atualizou às 08:10|Dias úteis, 08:10",
+    description: "idle|Atualizou às 08:10|Dias úteis, 08:10|idle|Atualizou às 08:10",
   },
   {
     name: "Agenda de turmas",
     color: "#0D0D0D::h_c-educa",
     line: "Amanhã, 08:00",
-    description: "idle|Amanhã, 08:00|Amanhã, 08:00",
+    description: "idle|Amanhã, 08:00|Amanhã, 08:00|idle|Amanhã, 08:00",
   },
   {
     name: "Renovação de apólices",
     color: "#0D0D0D::h_c-seguros",
     line: "Pausado por você",
-    description: "off|Pausado por você|Pausado",
+    description: "off|Pausado por você|Pausado|off|Pausado por você",
   },
 ] as const;
 
@@ -229,6 +231,18 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
         data: { nextMessageSeq: 1 },
       });
     }
+  }
+  const createdLater = await prisma.bot.findFirst({
+    where: { userId, spaceId, name: "Conferência de repasses", archivedAt: null },
+  });
+  if (createdLater) {
+    await prisma.bot.update({
+      where: { id: createdLater.id },
+      data: {
+        color: "#0D0D0D::h_a1",
+        description: "idle|Primeira rodada pronta|Dias úteis, 08:00|need|Quer postar no Slack",
+      },
+    });
   }
   const thread = await prisma.thread.findUnique({ where: { botId: host.id } });
   if (thread) {

@@ -250,7 +250,7 @@ export function ShellSidebar({
             <nav className="flex flex-col gap-0.5 px-2.5 pb-2" aria-label={t`Sections`}>
               <button
                 type="button"
-                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   setMobileOpen(false);
                   navigate("/app");
@@ -260,7 +260,7 @@ export function ShellSidebar({
               </button>
               <button
                 type="button"
-                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   setMobileOpen(false);
                   navigate("/app?agentes=1");
@@ -270,7 +270,7 @@ export function ShellSidebar({
               </button>
               <button
                 type="button"
-                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   setMobileOpen(false);
                   openIntegrations();
@@ -280,7 +280,7 @@ export function ShellSidebar({
               </button>
               <button
                 type="button"
-                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   setMobileOpen(false);
                   if (bots[0]) navigate(`/app/${bots[0].id}`);
@@ -291,7 +291,7 @@ export function ShellSidebar({
               </button>
               <button
                 type="button"
-                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   setMobileOpen(false);
                   openSettings("general");
@@ -308,7 +308,7 @@ export function ShellSidebar({
                     <button
                       key={app.id}
                       type="button"
-                      className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium text-muted-foreground"
+                      className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium text-muted-foreground hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => {
                         setMobileOpen(false);
                         navigate(app.webPath);

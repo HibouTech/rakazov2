@@ -53,7 +53,7 @@ import { AddMenu } from "./add-menu";
 import { ConnectorDetail } from "./connector-detail";
 import { DomainSearch, useDomainSearch } from "./domain-search";
 import { GithubImport } from "./github-import";
-import { H_REDE_PREVIEW_CATEGORY } from "./h-rede-preview";
+import { H_REDE_PREVIEW_CATEGORY, HRedePreviewSection } from "./h-rede-preview";
 import { ManageView } from "./manage-view";
 import type { TileContext } from "./parts";
 import { ViewTitle } from "./parts";
@@ -520,6 +520,16 @@ export function PluginsOverlay({
           </DialogClose>
         </DialogHeader>
 
+        {browsing && !query && !category ? (
+          <div className="px-8 pt-5">
+            <HRedePreviewSection
+              presets={sourcePresets.filter((preset) => preset.id.startsWith("h-rede-"))}
+              catalog={catalog}
+              onOpen={(preset) => beginSource("mcp", preset)}
+            />
+          </div>
+        ) : null}
+
         {browsing ? (
           <div className="space-y-4 px-8 pt-4">
             <Input
@@ -723,6 +733,7 @@ export function PluginsOverlay({
             <PluginBrowse
               browse={browse}
               state={state}
+              suppressHRede={!query && !category}
               tileContext={tileContext}
               onOpenPlugin={openPlugin}
               publicTerm={publicTerm}

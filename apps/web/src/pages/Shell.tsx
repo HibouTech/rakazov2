@@ -5,7 +5,7 @@ import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
 import type { Ref } from "react";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { CallCard } from "../components/call/CallCard";
 import { IncomingCall } from "../components/call/IncomingCall";
 import { ComputerUpdateProgress } from "../components/computers/ComputerUpdateProgress";
@@ -24,6 +24,7 @@ import type { RpcClient } from "../lib/query/rpc";
 import { createSpaceRpc, selectedSpaceId } from "../lib/query/rpc";
 import { SpaceRpcProvider } from "../lib/query/space-rpc";
 import { InboundOriginProvider } from "../lib/routines/inbound-url";
+import { useWorkspaceApps } from "../lib/use-lab";
 import { useRailSpaceSwitch } from "./shell/app-rail";
 import type { CreateBotDialogInput } from "./shell/bots/create-bot-dialog";
 import { createBotInSpace } from "./shell/bots/create-bot-in-space";
@@ -48,6 +49,7 @@ import { useComposerModelShortcuts } from "./shell/composer/use-composer-model-s
 import { ComputerOverlay } from "./shell/computers/computer-overlay";
 import { ComputerPanel } from "./shell/computers/computer-panel";
 import { useComputerControls, useComputerState } from "./shell/computers/use-computer";
+import { HTabBar } from "./shell/h-tabbar";
 import { HostComputerPrompt } from "./shell/host-computer-prompt";
 import { usePointAsk } from "./shell/point-ask/use-point-ask";
 import { rightPanelStorageKey } from "./shell/right-panel-state";
@@ -100,10 +102,12 @@ export function ShellPage() {
 
 function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement> }) {
   const { botId, groupId } = useParams();
+  const location = useLocation();
   const [shellSpaceId] = useState(selectedSpaceId);
   const [rpc] = useState(() => createSpaceRpc(shellSpaceId));
   const session = authClient.useSession();
   const userId = session.data?.user.id;
+  const workspaceApps = useWorkspaceApps();
   // Held from the first render, so Cmd/Ctrl+N works before the sidebar has data.
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const { seed, startChat } = useSpaceRosterSeed(userId ?? null, shellSpaceId, botId, groupId);
@@ -652,7 +656,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       computerOpen={computerOpen}
       data-testid="shell-root"
       data-ready={shellReady}
-      className="relative flex h-full min-h-0 min-w-0 overflow-hidden bg-background text-foreground/90 [&[data-resizing-sidebar]_*[data-slot=sidebar-gap]]:transition-none [&[data-resizing-sidebar]_*[data-slot=sidebar-container]]:transition-none"
+      className="relative flex h-full min-h-0 min-w-0 overflow-hidden bg-background pb-16 text-foreground/90 md:pb-0 [&[data-resizing-sidebar]_*[data-slot=sidebar-gap]]:transition-none [&[data-resizing-sidebar]_*[data-slot=sidebar-container]]:transition-none"
       {...swipeHandlers}
     >
       <ComputerUpdateProgress
@@ -1013,6 +1017,18 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           onClose={() => setComputerOpen(false)}
         />
       ) : null}
+      <HTabBar
+        bots={bots}
+        workspaceApps={workspaceApps}
+        path={`${location.pathname}${location.search}`}
+        navigate={navigate}
+        onIntegrations={() => setOverlay({ kind: "integrations" })}
+        onRoutines={() => {
+          if (bots[0]) navigate(`/app/${bots[0].id}`);
+          setPanel("routines");
+        }}
+        onSettings={() => openSettings("general")}
+      />
     </BotsSidebarLayout>
   );
 

@@ -368,9 +368,15 @@ svg.i.s14{width:14px;height:14px}svg.i.s13{width:13px;height:13px}svg.i.s18{widt
 .h-rede{position:fixed;inset:0;z-index:30;overflow:hidden}
 .h-rede.h-rede-embed{position:relative;inset:auto;z-index:auto;height:100%;overflow:auto;background:transparent}
 .h-rede.h-rede-embed[data-h-day],.h-rede.h-rede-embed[data-h-flow]{height:auto;overflow:visible}
-.h-rede.h-rede-embed[data-h-day] .col.pad{padding-top:8px}
+.h-rede.h-rede-embed[data-h-day] .col.pad{padding-top:28px}
 .h-rede.h-rede-embed[data-h-day] .msg{margin-top:16px}
 .h-rede button.flt,.h-rede button.conn,.h-rede button.row{border:0;background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:start}
+.h-rede .btn:hover{filter:brightness(.97)}
+.h-rede .chip:hover,.h-rede .flt:hover{background:var(--chip)}
+.h-rede button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .h-rede .av.work::after{animation:none;border-color:var(--brand)}
+}
 .h-rede.h-rede-embed.mb-8{height:auto;overflow:visible}
 .h-rede .comp input.ph{border:0;outline:0;background:transparent;min-width:0;color:var(--ink)}
 .h-rede .comp input.ph::placeholder{color:var(--ink-4)}

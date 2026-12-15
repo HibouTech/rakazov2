@@ -624,7 +624,14 @@ export const Transcript = memo(function Transcript({
       element.scrollTo({ top: replyTop, behavior: "auto" });
       heldAt.current = element.scrollTop;
     } else if (following.current) {
-      snapToEnd();
+      // The day opens at the top. A later message still follows to the end.
+      if (element?.querySelector("[data-h-day]")) {
+        element.scrollTop = 0;
+        following.current = false;
+        setAtEnd(false);
+      } else {
+        snapToEnd();
+      }
       // A finished reply that fit leaves later messages to follow to the end as before.
       if (replyRow && !running) messagesBeforeReply.current = null;
     }

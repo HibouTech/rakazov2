@@ -118,6 +118,18 @@ export const BotAvatar = memo(function BotAvatar({
   const portrait = isIllustratedSet(avatarSet) && parseBotAvatarValue(color).kind === "color";
   const moving = portrait && size >= 32;
   const { ref, visible, reducedMotion } = useAvatarMotionVisibility<HTMLDivElement>(moving);
+  if (imageUrl?.startsWith("/h/svg/") && imageUrl !== failedImage) {
+    return (
+      <img
+        src={imageUrl}
+        alt=""
+        data-bot={effectiveId}
+        className={cn("h-rede-sphere shrink-0 select-none", className)}
+        style={{ width: size, height: size }}
+        onError={() => setFailedImage(imageUrl)}
+      />
+    );
+  }
   if (portrait || (imageUrl && imageUrl !== failedImage)) {
     return (
       <div

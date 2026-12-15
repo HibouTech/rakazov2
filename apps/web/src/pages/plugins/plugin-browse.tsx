@@ -45,6 +45,7 @@ export function PluginBrowse({
   onSearchPublic,
   onOpenPreset,
   onOpenMcp,
+  suppressHRede = false,
 }: {
   browse: CatalogBrowse;
   state: PluginConnections;
@@ -54,6 +55,7 @@ export function PluginBrowse({
   onSearchPublic: (term: string) => void;
   onOpenPreset: (preset: McpSourcePreset) => void;
   onOpenMcp: (server: CatalogMcpServer) => void;
+  suppressHRede?: boolean;
 }) {
   const { t } = useLingui();
   const { catalogLoaded, catalog, pluginCatalog, pluginInstalls, sourcePresets } = state;
@@ -263,7 +265,7 @@ export function PluginBrowse({
   }
   return (
     <div>
-      {!category && !searching ? (
+      {!category && !searching && !suppressHRede ? (
         <HRedePreviewSection
           presets={previewPresets}
           catalog={[

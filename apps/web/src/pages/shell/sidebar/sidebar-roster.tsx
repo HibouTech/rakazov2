@@ -29,6 +29,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { useChatPreload } from "../../../lib/chat/preload-chats";
 import {
@@ -38,6 +39,7 @@ import {
 } from "../../../lib/chat/roster-status";
 import type { BotsSidebarDensity } from "../../../lib/preferences/bots-sidebar-density-pref";
 import type { ChatTarget } from "../../../lib/query/query";
+import { hAgentFace } from "../chat/h-day";
 
 /** The day brief keeps its data after the first line. The roster shows only that line. */
 function rosterPreview(text: string) {
@@ -110,6 +112,16 @@ export function SidebarRoster({
 }) {
   useRedrawAtMidnight();
   const { t } = useLingui();
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  useEffect(() => {
+    const read = () => setDark(document.documentElement.dataset.theme === "dark");
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: Boolean(1),
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
   const userId = useQueryUserId();
   const queries = useSpaceQueries();
   const rpc = useSpaceRpc();
@@ -310,10 +322,12 @@ export function SidebarRoster({
                         ? t`Error`
                         : compactRosterStatusLabel(item.chat.status)
                       : null;
+                  const face = item.kind === "bot" ? hAgentFace(item.chat.description, dark) : null;
                   const previewLine =
                     workStatusLabel ??
                     (item.kind === "bot"
-                      ? rosterPreview(item.chat.preview) ||
+                      ? (dark && face?.line) ||
+                        rosterPreview(item.chat.preview) ||
                         (item.chat.status !== "idle" ? item.chat.status : "")
                       : rosterPreview(item.chat.preview) ||
                         item.chat.members.map((member) => member.name).join(", "));
@@ -340,15 +354,19 @@ export function SidebarRoster({
                         ? item.chat.members
                         : [];
                   const avatarSize = tiles ? 56 : mini ? 40 : compact ? 28 : 30;
+                  const avatarKind =
+                    face && face.kind !== "idle" ? (face.kind === "work" ? "work" : face.kind) : "";
                   const avatar =
                     item.kind === "bot" ? (
-                      <BotAvatar
-                        avatarSet={item.chat.avatarSet}
-                        color={item.chat.color}
-                        identity={item.chat.id}
-                        size={avatarSize}
-                        status={item.chat.status}
-                      />
+                      <span className={`av ${avatarKind}`.trim()}>
+                        <BotAvatar
+                          avatarSet={item.chat.avatarSet}
+                          color={item.chat.color}
+                          identity={item.chat.id}
+                          size={28}
+                          status={item.chat.status}
+                        />
+                      </span>
                     ) : (
                       <GroupAvatar members={groupMembers} size={avatarSize} />
                     );

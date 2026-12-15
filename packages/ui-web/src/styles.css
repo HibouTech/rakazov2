@@ -44,7 +44,11 @@
 
 /* The package column replaces the icon rail. Tools live inside the 248px sidebar. */
 [data-testid="app-rail"] {
-  display: none;
+  display: none !important;
+  width: 0 !important;
+}
+[data-side="left"][data-slot="sidebar-container"] {
+  left: 0;
 }
 [data-testid="bots-sidebar"] {
   --sidebar-width: 248px;

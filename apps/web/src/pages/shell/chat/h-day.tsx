@@ -264,11 +264,31 @@ export function HDayView({
 
 type AgentKind = "need" | "hard" | "work" | "idle" | "off";
 
-function agentState(description: string): { kind: AgentKind; line: string; when: string } {
-  const [kind, line, when] = description.split("|");
-  if (kind === "need" || kind === "hard" || kind === "work" || kind === "idle" || kind === "off") {
-    return { kind, line: line || "", when: when || "" };
+function asKind(value: string | undefined): AgentKind | null {
+  if (
+    value === "need" ||
+    value === "hard" ||
+    value === "work" ||
+    value === "idle" ||
+    value === "off"
+  ) {
+    return value;
   }
+  return null;
+}
+
+/** Morning fields, or the afternoon pair when the theme is dark and the seed stored one. */
+export function hAgentFace(
+  description: string,
+  dark: boolean,
+): { kind: AgentKind; line: string; when: string } {
+  const [kind, line, when, laterKind, laterLine] = description.split("|");
+  const morning = asKind(kind);
+  const afternoon = asKind(laterKind);
+  if (dark && afternoon && laterLine) {
+    return { kind: afternoon, line: laterLine, when: when || "" };
+  }
+  if (morning) return { kind: morning, line: line || "", when: when || "" };
   return { kind: "idle", line: description, when: "" };
 }
 
@@ -310,7 +330,10 @@ export function HAgentsPanel({
     return () => observer.disconnect();
   }, []);
   const shown = bots.filter((bot) => !bot.archivedAt && bot.name !== "H");
-  const rows = shown.map((bot) => ({ bot, state: agentState(bot.description) }));
+  const rows = shown.map((bot) => ({
+    bot,
+    state: hAgentFace(bot.description, theme === "dark"),
+  }));
   const counts = {
     all: rows.length,
     need: rows.filter((row) => row.state.kind === "need" || row.state.kind === "hard").length,

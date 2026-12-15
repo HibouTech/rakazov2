@@ -121,13 +121,14 @@ it("shows the account image and falls back to the initial after a load error", a
   expect(image.src).toBe("https://example.test/avatar.png");
   await act(async () => image.dispatchEvent(new Event("error")));
   expect(trigger.querySelector("img")).toBeNull();
-  expect(trigger.textContent).toBe("AL");
+  expect(trigger.textContent).toContain("AL");
+  expect(trigger.textContent).toContain("Ada Lovelace");
 });
 
 it("opens integrations and keeps the existing account actions and links", async () => {
   const onIntegrations = vi.fn();
   await render("Demo User", undefined, onIntegrations, WORKSPACE_APPS);
-  const connect = [...host.querySelectorAll("button")].find((button) =>
+  const connect = [...document.querySelectorAll("button")].find((button) =>
     button.textContent?.includes("Connect apps"),
   )!;
   await act(async () => connect.click());
@@ -144,6 +145,7 @@ it("opens integrations and keeps the existing account actions and links", async 
     "Get the mobile app",
     "Docs",
     "Changelog",
+    "Connect apps",
     "Log out",
   ]);
   const changelog = [...menu.querySelectorAll("a")].find(
@@ -200,20 +202,16 @@ it("offers Google Play on Android", async () => {
   expect(mobile.href).toBe("https://play.google.com/store/apps/details?id=com.rakazo.app");
 });
 
-it("falls back when app artwork fails and accepts replacement artwork", async () => {
-  await render("Demo User", undefined, undefined, undefined, [
-    { name: "Slack", logo: "https://example.test/slack.svg" },
-  ]);
-  const pill = [...host.querySelectorAll("button")].find((button) =>
+it("shows the account name and keeps connect apps in the menu", async () => {
+  await render("Demo User");
+  const trigger = host.querySelector("[data-testid=user-menu-trigger]")!;
+  expect(trigger.textContent).toContain("Demo User");
+  expect(trigger.textContent).toContain("account@rakazo.test");
+  const connect = [...document.querySelectorAll("button")].filter((button) =>
     button.textContent?.includes("Connect apps"),
-  )!;
-  await act(async () => pill.querySelector("img")!.dispatchEvent(new Event("error")));
-  expect(pill.querySelector("img")).toBeNull();
-  expect(pill.textContent).toContain("S");
-  await render("Demo User", undefined, undefined, undefined, [
-    { name: "Slack", logo: "https://example.test/new-slack.svg" },
-  ]);
-  expect(pill.querySelector("img")?.src).toBe("https://example.test/new-slack.svg");
+  );
+  expect(connect).toHaveLength(1);
+  expect(connect[0]?.closest("[data-slot=popover-content]")).not.toBeNull();
 });
 it.each(["throw", "state"] as const)(
   "reveals a %s install failure after Later",
@@ -261,16 +259,13 @@ it.each([
   expect(sidebarMarkCount(width)).toBe(count);
 });
 
-it("keeps at most three marks with the same tile and a missing-logo fallback", async () => {
+it("shows the account name without the connect-apps mark stack", async () => {
   await render("Demo User", undefined, undefined, undefined, [
     { name: "Gmail", logo: "https://example.test/gmail.svg" },
     { name: "Notion" },
-    { name: "GitHub", logo: "https://example.test/github.svg" },
-    { name: "Slack" },
   ]);
-  const tiles = [...host.querySelectorAll('span[aria-hidden="true"] > span')];
-  expect(tiles).toHaveLength(3);
-  expect(tiles[1]!.textContent).toBe("N");
+  expect(host.querySelector("[data-testid=user-menu-trigger]")?.textContent).toContain("Demo User");
+  expect(host.textContent).not.toContain("Gmail");
 });
 
 const personal = {
