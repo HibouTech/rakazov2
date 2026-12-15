@@ -24,7 +24,8 @@
       "!**/*.astro",
       "!**/apps/www/.astro",
       "!**/apps/www/.vercel",
-      "!**/apps/www/**/*.{css,json,mjs}"
+      "!**/apps/www/**/*.{css,json,mjs}",
+      "!**/apps/web/public/h"
     ]
   },
   "plugins": [
