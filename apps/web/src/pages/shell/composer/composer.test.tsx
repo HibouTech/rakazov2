@@ -192,15 +192,16 @@ it.each(["pill", "panel"] as const)(
   },
 );
 
-it("colors the send button like the bot's user bubbles", () => {
+it("keeps the send button on the brand fill, not the bubble color", () => {
   renderComposer(async () => true, {
     sendColors: { background: "#9C47E9", foreground: "#FFFFFF" },
   });
   const send = () => container?.querySelector<HTMLButtonElement>('button[aria-label="Send"]');
-  expect(send()?.style.getPropertyValue("--chat-user")).toBe("#9C47E9");
+  expect(send()?.style.getPropertyValue("--chat-user")).toBe("");
+  expect(send()?.className).toContain("bg-primary");
 
   rerenderComposer({ sendColors: undefined });
-  expect(send()?.style.getPropertyValue("--chat-user")).toBe("");
+  expect(send()?.className).toContain("bg-primary");
 });
 
 it("shows a readable run error with raw details, while preserving send errors", () => {

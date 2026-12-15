@@ -188,6 +188,11 @@ export const BotAvatar = memo(function BotAvatar({
       />
     );
   }
+  if (shapeIndex === undefined && isHMark(colorDef.hex)) {
+    return (
+      <HMarkAvatar identity={effectiveId} size={size} isWorking={isWorking} className={className} />
+    );
+  }
   if (shapeIndex === undefined) {
     return (
       <OrganicAvatar
@@ -221,6 +226,42 @@ function LiveLogoAvatar({
 }: ComponentProps<typeof LogoAvatar> & { status?: string }) {
   const activity = useBotAvatarActivity(props.identity ?? "", status);
   return <LogoAvatar {...props} activity={activity} />;
+}
+
+const H_MARK_COLORS = new Set(["#ff781c", "#f97316", "#ffc844", "#ffaf38"]);
+
+function isHMark(hex: string) {
+  return H_MARK_COLORS.has(hex.toLowerCase());
+}
+
+/** Yellow tile with a dark H. Replaces the orange drop for the H Rede bot. */
+function HMarkAvatar({
+  identity,
+  size,
+  isWorking,
+  className,
+}: {
+  identity: string;
+  size: number;
+  isWorking: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden={Boolean(1)}
+      data-bot={identity}
+      data-working={isWorking}
+      className={cn("rakazo-h-mark overflow-visible select-none", className)}
+      style={{ width: size, height: size, flex: "none" }}
+    >
+      <rect width="32" height="32" rx="8" className="fill-primary" />
+      <path
+        className="fill-primary-foreground"
+        d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z"
+      />
+    </svg>
+  );
 }
 
 function OrganicAvatar({

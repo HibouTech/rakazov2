@@ -17,7 +17,7 @@ test("the New bot dialog defaults to the current space and offers another space"
   await openNewBot(page);
   const selector = page.getByTestId("create-bot-space");
   await expect(selector).toBeVisible();
-  await expect(selector).toHaveText("Personal");
+  await expect(selector).toHaveText("Pessoal");
   await captureScreenshot(page, testInfo, "create-bot-space-selector");
 
   await selector.click();

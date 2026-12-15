@@ -52,7 +52,11 @@ describe("ensureFirstBot", () => {
     await expect(run()).resolves.toEqual({ botId: "chief-new" });
     expect(deps.createBot).toHaveBeenCalledWith(
       actor,
-      expect.objectContaining({ name: "Chief", spawnKey: FIRST_BOT_SPAWN_KEY }),
+      expect.objectContaining({
+        name: "Assistente H",
+        color: "#ffc844",
+        spawnKey: FIRST_BOT_SPAWN_KEY,
+      }),
     );
     expect(deps.introduce).toHaveBeenCalledWith(actor, { id: "chief-new" });
     expect(deps.promptFocus).toHaveBeenCalledWith(actor, "chief-new");
@@ -85,7 +89,7 @@ describe("ensureFirstBot", () => {
         where: {
           spaceId: "space-1",
           archivedAt: null,
-          OR: [{ spawnKey: FIRST_BOT_SPAWN_KEY }, { name: "Chief" }],
+          OR: [{ spawnKey: FIRST_BOT_SPAWN_KEY }, { name: "Assistente H" }, { name: "Chief" }],
         },
       }),
     );

@@ -184,7 +184,7 @@ describePostgres("organizations (PostgreSQL)", () => {
       organizations: [
         {
           id: ada.spaceId,
-          name: "Personal",
+          name: "Pessoal",
           defaultSpaceId: ada.spaceId,
           spaceIds: [ada.spaceId],
           canManage: true,
@@ -332,7 +332,7 @@ describePostgres("organizations (PostgreSQL)", () => {
         memberCount,
       })),
     ).toEqual([
-      { name: "Personal", canManage: true, role: "owner", memberCount: 1 },
+      { name: "Pessoal", canManage: true, role: "owner", memberCount: 1 }, // pragma: allowlist secret
       { name: "Team", canManage: false, role: "member", memberCount: 2 },
     ]);
     expect(organizations[1]?.spaceIds).toEqual([team.defaultSpaceId]);
@@ -377,7 +377,7 @@ describePostgres("organizations (PostgreSQL)", () => {
     await system.bot.create({
       data: { spaceId: ada.spaceId, userId: ada.userId, name: "Helper", color: "blue" },
     });
-    expect(await listed()).toEqual(["Personal", "Team"]);
+    expect(await listed()).toEqual(["Pessoal", "Team"]);
   });
 
   it("lets only the owner rename or delete an organization, and never their last one", async () => {

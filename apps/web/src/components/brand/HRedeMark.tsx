@@ -17,11 +17,14 @@ export function HRedeMark({
         aria-hidden={Boolean(1)}
         className={`size-7 shrink-0 ${markClassName ?? ""}`}
       >
-        <rect width="32" height="32" rx="8" className="fill-link" />
-        <path className="fill-favicon-plate" d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z" />
+        <rect width="32" height="32" rx="8" className="fill-primary" />
+        <path
+          className="fill-primary-foreground"
+          d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z"
+        />
       </svg>
       {word ? (
-        <span className="truncate font-wordmark text-body-lg leading-none tracking-tight">
+        <span className="truncate font-sans text-body-lg font-medium leading-none tracking-tight">
           H Rede
         </span>
       ) : null}

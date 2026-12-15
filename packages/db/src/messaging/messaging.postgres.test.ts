@@ -55,7 +55,7 @@ describePostgres("provisionMessagingIdentity (PostgreSQL)", () => {
     expect(user!.members[0]!.role).toBe("owner");
 
     const org = await asSystem(prisma).organization.findUnique({ where: { id: result.spaceId } });
-    expect(org!.name).toBe("Personal");
+    expect(org!.name).toBe("Pessoal");
     expect(org!.slug).toBe(`user-${result.userId.slice(0, 12)}`);
 
     const space = await asSystem(prisma).space.findUnique({
@@ -64,7 +64,7 @@ describePostgres("provisionMessagingIdentity (PostgreSQL)", () => {
     });
     expect(space).toMatchObject({
       organizationId: org!.id,
-      name: "Personal",
+      name: "Pessoal",
     });
     expect(space!.memberships).toEqual([expect.objectContaining({ userId: result.userId })]);
 

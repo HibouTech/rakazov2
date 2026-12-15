@@ -22,7 +22,7 @@ type HRedeSource = {
 };
 
 const MARK = svgLogo(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0E6B56"/><path fill="#F7F4EF" d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#ffc844"/><path fill="#0d0d0d" d="M9 8h3.2v6.2h7.6V8H23v16h-3.2v-6.6H12.2V24H9V8z"/></svg>',
 );
 
 /** Simulated connectors. Every figure is labeled exemplo. */

@@ -111,7 +111,7 @@ test("survey-first signup keeps the trial behind the existing questions", async 
   await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "signup-survey-before-payment");
 
-  await page.getByRole("button", { name: "Personal", exact: true }).click();
+  await page.getByRole("button", { name: "Pessoal", exact: true }).click(); // pragma: allowlist secret
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toBeVisible();
   await expect.poll(() => surveyed).toBe(true);
@@ -447,7 +447,7 @@ test("delete an unpaid organization from the plan choice", async ({ page }, test
     "organizations/list",
     {},
   );
-  expect(organizations.map((organization) => organization.name)).toEqual(["Personal"]);
+  expect(organizations.map((organization) => organization.name)).toEqual(["Pessoal"]);
 });
 
 test("start a bigger own-key plan billed yearly", async ({ page }, testInfo) => {

@@ -12,6 +12,7 @@ import { bestEffort, SERVICE_NAMES } from "@rakazo/logging";
 import { createRootLogger } from "@rakazo/logging/axiom";
 import { watchEventLoopStalls } from "@rakazo/logging/event-loop";
 import { createApp } from "./app.js";
+import { seedDemoAccount } from "./auth/seed-demo-account.js";
 import { loadEnv } from "./env.js";
 import { RUN_DRAIN_SIGNAL, trackConnections } from "./http/drain.js";
 import { inboundOnly } from "./http/inbound-ingress.js";
@@ -28,6 +29,7 @@ try {
     },
   );
   void bestEffort("warm plugin marketplace", warmPluginMarketplace());
+  await bestEffort("h rede demo account", seedDemoAccount(env));
   const server = serve({ fetch: app.fetch, port: env.port, hostname: env.apiHost }, () => {
     logger.info("api listening", { "http.host": env.apiHost, "http.port": env.port });
   });

@@ -33,14 +33,8 @@ pnpm install
 pnpm dev
 ```
 
-Quando a API responder, crie a conta de demonstração uma vez:
-
-```bash
-curl -sf http://127.0.0.1:3100/api/auth/sign-up/email \
-  -H 'content-type: application/json' \
-  -H 'origin: http://127.0.0.1:5173' \
-  -d '{"email":"demo@hrede.example","password":"hrede-demo-exemplo","name":"Demo"}'
-```
+A API cria a conta de demonstração na subida quando `DEMO_ACCOUNT_EMAIL` e
+`DEMO_ACCOUNT_PASSWORD` estão no `.env`. Não precisa de outro comando.
 
 Abra http://127.0.0.1:5173 e use **Entrar com a conta de demonstração**. O agente scripted
 não chama um modelo. Perguntas de exemplo:

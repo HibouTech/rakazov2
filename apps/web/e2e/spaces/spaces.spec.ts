@@ -103,7 +103,7 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await expect(notes.getByRole("heading", { name: "Shared memory" })).toBeVisible();
   await expect(notes.getByRole("button", { name: /Temporary/ })).toBeVisible();
   await captureScreenshot(page, testInfo, "settings-memory-spaces");
-  const personalSpace = notes.getByRole("button", { name: /Personal/ }).first();
+  const personalSpace = notes.getByRole("button", { name: /Pessoal/ }).first();
   await personalSpace.click();
   await expect(notes.locator("textarea")).toBeVisible();
   await captureScreenshot(page, testInfo, "settings-memory-note-editor");
