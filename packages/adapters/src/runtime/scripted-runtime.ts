@@ -1096,7 +1096,7 @@ function hRedeTaskExample(): string {
     "O número é fictício.",
     "",
     "exemplo",
-    "Fonte: Núcleo de dados do Grupo H",
+    "Fonte: Núcleo de dados",
     "Data da carga: 1 de dezembro de 2026 (2026-12-01)",
   ].join("\n");
 }

@@ -228,7 +228,7 @@ function LiveLogoAvatar({
   return <LogoAvatar {...props} activity={activity} />;
 }
 
-const H_MARK_COLORS = new Set(["#0d0d0d", "#ffc844"]);
+const H_MARK_COLORS = new Set(["#0d0d0d"]);
 
 function isHMark(hex: string) {
   return H_MARK_COLORS.has(hex.toLowerCase());

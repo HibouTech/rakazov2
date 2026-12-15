@@ -22,7 +22,7 @@ import { CallLayout } from "./components/call/CallLayout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MarkdownLinkPrompt } from "./components/messages/markdown-link-prompt";
 import { PageLoading } from "./components/PageLoading";
-import { HLoginPage, HRedeApp } from "./h-rede/HRedeApp";
+import { HLoginPage } from "./h-rede/login";
 import { isAddingAccount } from "./lib/auth/account-switching";
 import { authClient } from "./lib/auth/auth";
 import { fetchAuthCapabilities } from "./lib/auth/auth-capabilities";
@@ -279,7 +279,9 @@ function SessionApp() {
             <Routes>
               <Route
                 path="/"
-                element={user ? <Navigate to="/app" replace /> : <DefaultAuthRedirect next={next} />}
+                element={
+                  user ? <Navigate to="/app" replace /> : <DefaultAuthRedirect next={next} />
+                }
               />
               {["/sign-in", "/sign-in/email"].map((path) => (
                 <Route
@@ -318,13 +320,8 @@ function SessionApp() {
                 }
               />
               <Route path="/entrar" element={<HLoginPage />} />
-              <Route path="/h" element={<HRedeApp screen="inicio" />} />
-              <Route path="/h/tarde" element={<HRedeApp screen="tarde" />} />
-              <Route path="/h/agentes" element={<HRedeApp screen="agentes" />} />
-              <Route path="/h/integracoes" element={<HRedeApp screen="integracoes" />} />
-              <Route path="/h/criar" element={<HRedeApp screen="criar" />} />
-              <Route path="/h/criar/rodando" element={<HRedeApp screen="rodando" />} />
-              <Route path="/h/conversa" element={<HRedeApp screen="conversa" />} />
+              <Route path="/h" element={<Navigate to="/app" replace />} />
+              <Route path="/h/*" element={<Navigate to="/app" replace />} />
               <Route path="/reset-password" element={<PasswordResetPage />} />
               {(
                 [

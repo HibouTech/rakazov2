@@ -10,7 +10,7 @@ describe("H Rede simulated answers", () => {
   it("answers a Núcleo question with source, date and the exemplo label", () => {
     const reply = hRedeDemoReply("Qual o faturamento de exemplo no Núcleo?");
     expect(reply).toContain("exemplo");
-    expect(reply).toContain("Núcleo de dados do Grupo H");
+    expect(reply).toContain("Núcleo de dados");
     expect(reply).toContain(H_REDE_SAMPLE_DATE);
     expect(reply).toContain("R$ 1.284.600");
   });

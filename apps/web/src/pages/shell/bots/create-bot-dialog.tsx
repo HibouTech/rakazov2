@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { BotAvatarSet, Space } from "@rakazo/contracts";
-import { BOT_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import type { BotAvatarSet, HSphereId, Space } from "@rakazo/contracts";
+import { BOT_NAME_MAX_LENGTH, H_SPHERE_IDS, hSphereId, hSphereValue } from "@rakazo/contracts";
 import type { ExistingBotLook } from "@rakazo/core";
 import {
   chooseSpaceId,
@@ -8,7 +8,6 @@ import {
   newBotLook,
   newBotLookInput,
   newBotPreviewIdentity,
-  ORGANIC_PREVIEW_IDENTITIES,
   reseedBotLook,
 } from "@rakazo/core";
 import {
@@ -29,7 +28,21 @@ import { useSave } from "../../../lib/query/query";
 import type { RpcClient } from "../../../lib/query/rpc";
 import { errorText } from "../../../lib/query/user-error";
 import { useMemberLimits } from "../../../lib/spaces/space-policy";
-import { BotLookPicker } from "./avatar-studio-popover";
+
+const SPHERE_LABEL: Record<HSphereId, string> = {
+  a1: "Avatar 1",
+  a2: "Avatar 2",
+  a3: "Avatar 3",
+  a4: "Avatar 4",
+  a5: "Avatar 5",
+  a6: "Avatar 6",
+  a7: "Avatar 7",
+  a8: "Avatar 8",
+  "c-credito": "Avatar Crédito",
+  "c-invest": "Avatar Invest",
+  "c-seguros": "Avatar Seguros",
+  "c-educa": "Avatar Educa",
+};
 
 export interface CreateBotDialogInput {
   name: string;
@@ -50,6 +63,7 @@ export function CreateBotDialog({
   currentSpaceId,
   onCancel,
   onCreate,
+  onTalk,
 }: {
   /** The account's set: the server gives it to the new bot, so the preview draws it too. */
   avatarSet: BotAvatarSet;
@@ -58,6 +72,8 @@ export function CreateBotDialog({
   currentSpaceId: string | null;
   onCancel: () => void;
   onCreate: (input: CreateBotDialogInput, client: RpcClient) => Promise<void>;
+  /** Leaves the form and continues in the conversation with H. */
+  onTalk?: () => void;
 }) {
   const { t } = useLingui();
   const spaceSelectId = useId();
@@ -170,17 +186,33 @@ export function CreateBotDialog({
               {error}
             </p>
           ) : null}
-          <BotLookPicker
-            value={appearance.color}
-            identity={identity}
-            organicIdentities={ORGANIC_PREVIEW_IDENTITIES}
-            avatarSet={avatarSet}
-            onChange={(color, picked) => {
-              userPickedLook.current = true;
-              setLook((current) => ({ ...current, color, identity: picked ?? current.identity }));
-            }}
-          />
-          <DialogFooter>
+          <fieldset className="grid grid-cols-4 gap-1.5 border-0 p-0">
+            <legend className="sr-only">{t`Avatar`}</legend>
+            {H_SPHERE_IDS.map((id) => {
+              const selected = hSphereId(look.color) === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={SPHERE_LABEL[id]}
+                  className={`grid h-16 place-items-center rounded-[18px] ${selected ? "ring-2 ring-foreground" : ""}`}
+                  onClick={() => {
+                    userPickedLook.current = Boolean(1);
+                    setLook((current) => ({ ...current, color: hSphereValue(id) }));
+                  }}
+                >
+                  <img src={`/h/svg/${id}.svg`} alt="" className="size-12" />
+                </button>
+              );
+            })}
+          </fieldset>
+          <DialogFooter className="sm:justify-between">
+            {onTalk ? (
+              <Button type="button" variant="ghost" disabled={submitting} onClick={onTalk}>
+                <Trans>Criar por conversa</Trans>
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" disabled={submitting} onClick={onCancel}>
               <Trans>Cancel</Trans>
             </Button>

@@ -8,7 +8,7 @@ describe("H Rede demo replies", () => {
   it("answers a simulated Núcleo question with source and date", () => {
     const [turn] = inferScript("Qual o faturamento de exemplo no Núcleo?");
     expect(turn?.complete).toBe(Boolean(1));
-    expect(turn?.assistant).toContain("Núcleo de dados do Grupo H");
+    expect(turn?.assistant).toContain("Núcleo de dados");
     expect(turn?.assistant).toContain("2026-12-01");
     expect(turn?.toolCalls).toBeUndefined();
   });
@@ -189,7 +189,9 @@ describe("inferScript bot-message wakes", () => {
     });
     const script = inferScript(prompt);
     expect(script[0]?.toolCalls).toBeUndefined();
-    expect(script[0]?.assistant).toContain("Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.");
+    expect(script[0]?.assistant).toContain(
+      "Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.",
+    );
     expect(script[0]?.assistant).not.toContain("peer-exchange-alpha");
   });
 });

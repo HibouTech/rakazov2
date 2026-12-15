@@ -2,51 +2,94 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authClient } from "../lib/auth/auth";
 import { fetchAuthCapabilities } from "../lib/auth/auth-capabilities";
-import { Level } from "./frame";
 import { IconArrow, IconChat, IconLock, IconShield } from "./icons";
-import { useShell } from "./model";
+
+function Level({ n, text }: { n: 1 | 2 | 3; text: string }) {
+  return (
+    <span className={`lv l${n}`}>
+      <i>
+        <s />
+        <s />
+        <s />
+      </i>
+      {text}
+    </span>
+  );
+}
+
+export function HLoginPage() {
+  const theme =
+    new URLSearchParams(window.location.search).get("tema") === "escuro" ? "dark" : "light";
+  return (
+    <div className="h-rede" data-theme={theme}>
+      <HLogin />
+    </div>
+  );
+}
 
 export function HLogin() {
-  const shell = useShell();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
+  const [ssoNote, setSsoNote] = useState<string | null>(null);
+  const [mailNote, setMailNote] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
 
   async function demo() {
     setPending(Boolean(1));
-    shell.setSsoNote(null);
+    setSsoNote(null);
     try {
       const capabilities = await fetchAuthCapabilities();
-      if (capabilities.demoAccount) {
-        const result = await authClient.signIn.email(capabilities.demoAccount);
-        if (result.error) {
-          shell.setSsoNote(
-            "A conta de demonstração não respondeu. A prévia local segue com dados de exemplo.",
-          );
-        }
+      if (!capabilities.demoAccount) {
+        setSsoNote("Esta prévia não tem conta de demonstração.");
+        return;
       }
+      const result = await authClient.signIn.email(capabilities.demoAccount);
+      if (result.error) {
+        setSsoNote("A conta de demonstração não respondeu.");
+        return;
+      }
+      navigate("/app");
     } catch {
-      shell.setSsoNote("Sem servidor agora. A prévia local segue com dados de exemplo.");
+      setSsoNote("Sem servidor agora.");
     } finally {
       setPending(false);
-      navigate("/h");
+    }
+  }
+
+  async function sendLink(address: string) {
+    const trimmed = address.trim();
+    if (!trimmed) {
+      setMailNote("Escreva o e-mail.");
+      return;
+    }
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email: trimmed,
+        type: "sign-in",
+      });
+      setMailNote(
+        result.error
+          ? "Não foi possível enviar o link."
+          : "Se o e-mail existir, o link foi enviado.",
+      );
+    } catch {
+      setMailNote("Não foi possível enviar o link.");
     }
   }
 
   async function social(provider: string, label: string) {
-    shell.setSsoNote(null);
+    setSsoNote(null);
     try {
       const result = await authClient.signIn.social({
         provider,
         callbackURL: "/h",
       });
       if (result.error) {
-        shell.setSsoNote(
-          `${label} não está ligado nesta prévia. Entre com a conta de demonstração.`,
-        );
+        setSsoNote(`${label} não está ligado nesta prévia. Entre com a conta de demonstração.`);
       }
     } catch {
-      shell.setSsoNote(`${label} não está ligado nesta prévia. Entre com a conta de demonstração.`);
+      setSsoNote(`${label} não está ligado nesta prévia. Entre com a conta de demonstração.`);
     }
   }
 
@@ -102,16 +145,12 @@ export function HLogin() {
                 color: "inherit",
               }}
             />
-            <button
-              type="button"
-              className="btn p sm"
-              onClick={() => shell.sendLink(email || "voce@empresa.com.br")}
-            >
+            <button type="button" className="btn p sm" onClick={() => void sendLink(email)}>
               Enviar link
             </button>
           </div>
-          {shell.mailNote ? <p className="notice">{shell.mailNote}</p> : null}
-          {shell.ssoNote ? <p className="notice">{shell.ssoNote}</p> : null}
+          {mailNote ? <p className="notice">{mailNote}</p> : null}
+          {ssoNote ? <p className="notice">{ssoNote}</p> : null}
           <button type="button" className="demo" onClick={() => void demo()} disabled={pending}>
             {pending ? "Entrando..." : "Entrar com a conta de demonstração"}
             <IconArrow />
@@ -119,11 +158,11 @@ export function HLogin() {
         </div>
         <div className="lgfoot">
           <span>Ambiente de exemplo · dados fictícios</span>
-          <button type="button" onClick={() => shell.setHelp(!shell.help)}>
+          <button type="button" onClick={() => setHelp(!help)}>
             Ajuda
           </button>
         </div>
-        {shell.help ? (
+        {help ? (
           <p className="notice">
             Esta prévia usa dados fictícios. A conta de demonstração entra sem chave. Pagamento, o H
             só prepara.
@@ -153,10 +192,10 @@ export function HLogin() {
                   <button type="button" className="chip" onClick={() => void demo()}>
                     Sim, separa
                   </button>
-                  <button type="button" className="chip" onClick={() => navigate("/h")}>
+                  <button type="button" className="chip" onClick={() => navigate("/app")}>
                     Agora não
                   </button>
-                  <button type="button" className="chip" onClick={() => navigate("/h/criar")}>
+                  <button type="button" className="chip" onClick={() => navigate("/app")}>
                     Outra coisa
                   </button>
                 </div>
@@ -187,8 +226,8 @@ export function HLogin() {
                 <IconLock />
               </i>
               <span>
-                <b>Chaves no Cofre do Grupo H</b>
-                <small>Celcoin, UY3 e HibouTech conectam sem você colar chave.</small>
+                <b>As chaves ficam no cofre.</b>
+                <small>Celcoin só prepara. Você executa. Ninguém cola chave na conversa.</small>
               </span>
             </div>
           </div>

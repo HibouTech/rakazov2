@@ -905,6 +905,10 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           refreshBots={refreshBots}
           closeMobileSidebar={() => setMobileSidebarOpen(false)}
           createBot={createBot}
+          onCreateByConversation={() => {
+            const host = bots.find((bot) => bot.name === "H");
+            navigate(host ? `/app/${host.id}` : "/app");
+          }}
           me={bootstrapMe}
           spaces={spaces}
           discardChatAttachments={composer.discardThreadAttachments}

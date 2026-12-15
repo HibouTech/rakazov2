@@ -30,9 +30,9 @@ export const H_REDE_SOURCES: readonly HRedeSource[] = [
   {
     id: "h-rede-nucleo",
     name: "Núcleo de dados",
-    description: "Leitura simulada do Núcleo de dados do Grupo H. Cada resposta traz fonte e data.",
+    description: "Leitura simulada do Núcleo de dados. Cada resposta traz fonte e data.",
     tool: "consultar_nucleo",
-    fonte: "Núcleo de dados do Grupo H",
+    fonte: "Núcleo de dados",
     answer:
       "Faturamento de exemplo em novembro de 2026: R$ 1.284.600, em 42 lojas de exemplo. O número é fictício.",
   },

@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type {
   Bot,
   Group,
@@ -239,6 +239,67 @@ export function ShellSidebar({
             openAgentImport={openAgentImport}
             setCreateBotOpen={setCreateBotOpen}
           />
+          {mini ? null : (
+            <nav className="flex flex-col gap-0.5 px-2.5 pb-2" aria-label={t`Sections`}>
+              <button
+                type="button"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                onClick={() => {
+                  setMobileOpen(false);
+                  navigate("/app");
+                }}
+              >
+                <Trans>Início</Trans>
+              </button>
+              <button
+                type="button"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                onClick={() => {
+                  setMobileOpen(false);
+                  navigate("/app");
+                }}
+              >
+                <Trans>Agentes</Trans>
+              </button>
+              <button
+                type="button"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openIntegrations();
+                }}
+              >
+                {t`Integrations`}
+              </button>
+              <button
+                type="button"
+                className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium"
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (bots[0]) navigate(`/app/${bots[0].id}`);
+                  setPanel("routines");
+                }}
+              >
+                {t`Routines`}
+              </button>
+              <div className="mt-3 flex items-center justify-between px-2.5">
+                <span className="text-[12px] font-medium text-muted-foreground">
+                  <Trans>Seus agentes</Trans>
+                </span>
+                <button
+                  type="button"
+                  className="grid size-5 place-items-center text-muted-foreground"
+                  aria-label={t`New bot`}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setCreateBotOpen(Boolean(1));
+                  }}
+                >
+                  +
+                </button>
+              </div>
+            </nav>
+          )}
           {mini ||
           !(
             searchOpen ||

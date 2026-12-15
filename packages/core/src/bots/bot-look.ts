@@ -1,5 +1,11 @@
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { parseBotAvatarValue, parseWardrobe, wardrobeValue } from "@rakazo/contracts";
+import {
+  H_DEFAULT_SPHERE,
+  hSphereId,
+  parseBotAvatarValue,
+  parseWardrobe,
+  wardrobeValue,
+} from "@rakazo/contracts";
 import {
   ORGANIC_AVATAR_HEART_FAMILY,
   ORGANIC_AVATAR_LOOKS,
@@ -67,8 +73,8 @@ export function newBotLook(
   const chosenLook = pickLeastUsed(ORGANIC_AVATAR_LOOKS, usedLooks, random);
   return {
     id,
-    // H Rede: a new agent starts on the brand yellow, which the avatar draws as the orb.
-    color: "#FFC844",
+    // A new agent wears one of the twelve spheres. The orb stays on H.
+    color: H_DEFAULT_SPHERE,
     identity: organicAvatarSampleIdentity(chosenLook),
   };
 }
@@ -104,6 +110,9 @@ export function newBotLookInput(
   avatarSet: BotAvatarSet,
   look: NewBotLook,
 ): { color: string; id?: string; avatarFamily?: number } {
+  if (hSphereId(look.color)) {
+    return avatarSet === "organic" ? { color: look.color } : { color: look.color, id: look.id };
+  }
   // Only Original supports studio shapes, so a shape picked before the set was known is dropped.
   if (avatarSet !== "organic")
     return {

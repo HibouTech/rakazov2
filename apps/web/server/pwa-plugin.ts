@@ -19,7 +19,7 @@ export function webManifest() {
     id: "/",
     name: "H Rede",
     short_name: "H Rede",
-    description: "Agentes de IA do Grupo H, com base no Rakazo.",
+    description: "H Rede, com base no Rakazo.",
     start_url: "/",
     scope: "/",
     display: "standalone",

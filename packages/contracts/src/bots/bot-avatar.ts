@@ -112,6 +112,38 @@ export const BOT_AVATAR_VALUE_MAX_LENGTH = 200_000;
 const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const SHAPE_SUFFIX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})::shape_\d+$/;
 const DATA_IMAGE = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+/** The twelve approved spheres. The H orb is not in this set. */
+export const H_SPHERE_IDS = [
+  "a1",
+  "a2",
+  "a3",
+  "a4",
+  "a5",
+  "a6",
+  "a7",
+  "a8",
+  "c-credito",
+  "c-invest",
+  "c-seguros",
+  "c-educa",
+] as const;
+export type HSphereId = (typeof H_SPHERE_IDS)[number];
+const H_SPHERE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})::h_([a-z0-9-]+)$/;
+export const H_DEFAULT_SPHERE = "#0D0D0D::h_a1";
+
+export function hSphereId(value: string): HSphereId | undefined {
+  const id = H_SPHERE.exec(value)?.[1];
+  return H_SPHERE_IDS.find((sphere) => sphere === id);
+}
+
+export function hSphereValue(id: HSphereId): string {
+  return `#0D0D0D::h_${id}`;
+}
+
+export function hSphereFile(value: string): string | undefined {
+  const id = hSphereId(value);
+  return id ? `/h/svg/${id}.svg` : undefined;
+}
 
 export const BOT_AVATAR_FILE_PATH = "/api/v1/bot-avatars";
 const AVATAR_FILE_URL = new RegExp(`^${BOT_AVATAR_FILE_PATH}/[\\w-]+/[\\w-]+/[a-f0-9]{32}$`);
@@ -192,6 +224,8 @@ export function botPaletteColor(key: string) {
 }
 
 export function parseBotAvatarValue(raw: string): ParsedBotAvatar {
+  const sphere = hSphereFile(raw);
+  if (sphere) return { kind: "image", imageUrl: sphere };
   if (raw.startsWith("data:image/") || isBotAvatarFileUrl(raw)) {
     return { kind: "image", imageUrl: raw };
   }
@@ -215,7 +249,11 @@ export function parseBotAvatarValue(raw: string): ParsedBotAvatar {
 export function isBotAvatarValue(raw: string): boolean {
   if (!raw || raw.length > BOT_AVATAR_VALUE_MAX_LENGTH) return false;
   return (
-    HEX_COLOR.test(raw) || SHAPE_SUFFIX.test(raw) || DATA_IMAGE.test(raw) || !!parseWardrobe(raw)
+    HEX_COLOR.test(raw) ||
+    SHAPE_SUFFIX.test(raw) ||
+    DATA_IMAGE.test(raw) ||
+    !!parseWardrobe(raw) ||
+    !!hSphereId(raw)
   );
 }
 

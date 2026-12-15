@@ -36,7 +36,7 @@ describe("newBotLook", () => {
     const picks = new Set(
       Array.from({ length: 10 }, (_, i) => newBotLook(existing, () => i / 10).color),
     );
-    expect(picks).toEqual(new Set(["#FFC844"]));
+    expect(picks).toEqual(new Set(["#0D0D0D::h_a1"]));
     expect(picks.has(yellow.hex)).toBe(false);
   });
 
@@ -61,7 +61,7 @@ describe("newBotLook", () => {
     expect(existingBotsForSpace("space-a", spaces, undefined)).toBe(spaces[0]!.bots);
     const reseeded = reseedBotLook(initial, live, () => 0);
     expect(reseeded.id).toBe(initial.id);
-    expect(reseeded.color).toBe("#FFC844");
+    expect(reseeded.color).toBe("#0D0D0D::h_a1");
   });
 
   it("keeps the preview's look through creation", () => {

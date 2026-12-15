@@ -12,7 +12,7 @@ const ORDER = [
 
 const COPY: Record<string, { title: string; description: string }> = {
   "h-rede-nucleo": {
-    title: "Núcleo de dados do Grupo H",
+    title: "Núcleo de dados",
     description:
       "Responde produção, lojas e metas com dados de exemplo. Toda resposta mostra a fonte e a data da carga.",
   },
