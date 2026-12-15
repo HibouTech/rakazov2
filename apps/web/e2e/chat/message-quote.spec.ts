@@ -86,7 +86,7 @@ test("selecting a text span quotes it into a reply", async ({ page }, testInfo) 
     .first();
   const botRow = transcript
     .locator("[data-message-id]")
-    .filter({ hasText: `done. i handled: quote-source-${stamp}` })
+    .filter({ hasText: "Deixa comigo" })
     .first();
   await expect(sourceRow).toBeVisible({ timeout: 20_000 });
   // The chat shows the send before the server stores it, and only the stored message can be quoted.

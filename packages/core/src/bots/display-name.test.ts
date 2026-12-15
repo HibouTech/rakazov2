@@ -62,6 +62,7 @@ describe("accountDisplay", () => {
     expect(accountDisplay({}, "You")).toEqual({ label: "You", initial: "Y", image: null });
   });
   it("finds the first Unicode letter or digit rather than punctuation", () => {
+    expect(accountDisplay({ name: "MV" }, "You").initial).toBe("MV");
     expect(accountDisplay({ name: "_李雷" }, "You").initial).toBe("李");
     expect(accountDisplay({ name: "'ada" }, "You").initial).toBe("A");
     expect(accountDisplay({}, "…").initial).toBeNull();

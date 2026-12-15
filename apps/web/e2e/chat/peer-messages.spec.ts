@@ -217,8 +217,8 @@ test("shows peer lines in transcript and opens view-only peer chat", async ({ pa
   await captureScreenshot(page, testInfo, "peer-view-only-macos-desktop");
 });
 
-const foldedReplyText = "on it. i will work this in the background";
-const relayText = "Here's what Researcher found: done. i handled: peer-fold-alpha";
+const foldedReplyText = "Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.";
+const relayText = "O que Researcher encontrou:";
 
 /**
  * Chief messages Researcher. Chief relays Researcher's result to the user as its own reply, under

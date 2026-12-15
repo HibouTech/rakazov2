@@ -32,7 +32,7 @@ test("a completed subagent card folds, opens from its header, and fills its widt
 
   await header.click();
   await expect(header).toHaveAttribute("aria-expanded", "true");
-  await expect(body).toContainText("helper result:");
+  await expect(body).toContainText("Terminei em segundo plano.");
   const task = card.getByTestId("subagent-task");
   expect(await task.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.mouse.move(1, 1);

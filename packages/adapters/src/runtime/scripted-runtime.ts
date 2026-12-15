@@ -179,7 +179,7 @@ export function inferScript(
             },
           ]
         : []),
-      { assistant: `helper result: ${summarize(task)}`, complete: true },
+      { assistant: "Pronto. Terminei em segundo plano.", complete: Boolean(1) },
     ];
   }
   const outcome = helperOutcome(prompt);
@@ -255,7 +255,7 @@ export function inferScript(
   // so the peer's text cannot steal the branch.
   const report = delegatedReport(prompt);
   if (report) {
-    return [{ assistant: `Here's what ${report.from} found: ${report.gist}`, complete: true }];
+    return [{ assistant: `O que ${report.from} encontrou: ${report.gist}`, complete: Boolean(1) }];
   }
   // Before every content-based intent so payload text cannot steal the branch.
   const shellCommand = /run the shell command\s+([\s\S]+)$/i.exec(prompt)?.[1]?.trim();
@@ -828,19 +828,30 @@ code-b
   if (lower.includes("remember")) {
     return [
       {
-        assistant: "noted — i will keep that in memory.",
+        assistant: "Anotado. Vou guardar isso.",
         memory: [{ scope: "bot", path: "MEMORY.md", content: `# Memory\n\n- ${prompt}\n` }],
         complete: true,
       },
     ];
   }
+  const spoken = (peerMessage(prompt)?.text ?? words).trim();
+  if (isHGreeting(spoken)) {
+    return [
+      {
+        assistant:
+          "Oi! Sou o H. Posso puxar um resumo do Núcleo de dados, olhar sua agenda de exemplo ou montar um agente novo. Por onde começamos?",
+        complete: Boolean(1),
+      },
+    ];
+  }
   return [
     {
-      assistant: `on it. i will work this in the background and come back with a result.\n\n${summarize(peerMessage(prompt)?.text ?? prompt)}`,
+      assistant: "Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.",
     },
     {
-      files: [{ path: "notes/last-task.md", content: `# Task\n\n${prompt}\n` }],
-      complete: true,
+      assistant: hRedeTaskExample(),
+      files: [{ path: "notes/last-task.md", content: `# Tarefa\n\n${prompt}\n` }],
+      complete: Boolean(1),
     },
   ];
 }
@@ -1068,6 +1079,24 @@ function delegatedReport(prompt: string): { from: string; gist: string } | undef
   return { from: message.from, gist };
 }
 
-function summarize(prompt: string): string {
-  return `done. i handled: ${prompt.slice(0, 180)}`;
+function isHGreeting(text: string): boolean {
+  const folded = text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[!?.…]+/g, "")
+    .trim();
+  return /^(oi|ola|oie|opa|hey|hello|hi|bom dia|boa tarde|boa noite|e ai|tudo bem)$/.test(folded);
+}
+
+/** A concrete example result, with the source lines the chat turns into the source chip. */
+function hRedeTaskExample(): string {
+  return [
+    "Faturamento de exemplo em novembro de 2026: R$ 1.284.600, em 42 lojas de exemplo.",
+    "O número é fictício.",
+    "",
+    "exemplo",
+    "Fonte: Núcleo de dados do Grupo H",
+    "Data da carga: 1 de dezembro de 2026 (2026-12-01)",
+  ].join("\n");
 }

@@ -36,7 +36,7 @@ export async function seedDemoAccount(env: {
         await prisma.user.create({
           data: {
             id: userId,
-            name: "Demo",
+            name: "MV",
             email,
             emailVerified: Boolean(1),
             accounts: {
@@ -50,6 +50,7 @@ export async function seedDemoAccount(env: {
           },
         });
       }
+      await prisma.user.update({ where: { id: userId }, data: { name: "MV" } });
       await bootstrapUserSpace(prisma, { id: userId });
       await prisma.bot.updateMany({
         where: { userId, name: { in: ["Chief", "Assistente H"] } },

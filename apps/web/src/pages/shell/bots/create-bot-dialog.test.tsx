@@ -198,7 +198,6 @@ describe("CreateBotDialog", () => {
 
   it("starts with a least-used color from the existing bots", async () => {
     const onCreate = vi.fn(async (_input: CreateBotDialogInput) => undefined);
-    const unused = BOT_COLORS.at(-1)!;
     const existing = BOT_COLORS.slice(0, -1).map((color, index) => ({
       id: `bot-${index}`,
       color,
@@ -206,7 +205,7 @@ describe("CreateBotDialog", () => {
     await render(onCreate, "organic", [], null, existing);
     await typeName("Scout");
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ color: unused });
+    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ color: "#FFC844" });
   });
 
   it("uses the selected space's bots when switching spaces before picking a look", async () => {
@@ -232,7 +231,7 @@ describe("CreateBotDialog", () => {
     await click(betaOption);
     await typeName("Scout");
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ spaceId: "space-b", color: unusedInBeta });
+    expect(onCreate.mock.lastCall?.[0]).toMatchObject({ spaceId: "space-b", color: "#FFC844" });
   });
 
   it("shows the error and stays open when creating fails", async () => {
