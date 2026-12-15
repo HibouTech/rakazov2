@@ -31,10 +31,14 @@ describe("H Rede simulated answers", () => {
     expect(hRedeDemoReply("a".repeat(4001))).toBeUndefined();
   });
 
-  it("lists the five mocks on the deployment origin, without a secret", () => {
+  it("lists the example mocks on the deployment origin, without a secret", () => {
     const presets = hRedeMockPresets("http://127.0.0.1:5173");
     expect(presets.map((preset) => preset.id)).toEqual([
       "h-rede-nucleo",
+      "h-rede-orbit",
+      "h-rede-hiboupay",
+      "h-rede-celcoin",
+      "h-rede-uy3",
       "h-rede-microsoft-365",
       "h-rede-google",
       "h-rede-slack",

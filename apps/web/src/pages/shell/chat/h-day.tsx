@@ -1,5 +1,6 @@
 import type { Bot, ThreadMessage } from "@rakazo/contracts";
 import { BotAvatar } from "@rakazo/ui-web";
+import { useEffect, useState } from "react";
 import type { createSpaceRpc } from "../../../lib/query/rpc";
 
 const MARKER = "\nh-rede-day\n";
@@ -12,6 +13,15 @@ export interface HDayBrief {
   source: string;
   loaded: string;
   running: string;
+  afternoon?: {
+    hello: string;
+    lede: string;
+    slack: string;
+    slackSmall: string;
+    note: string;
+    meanwhile: string;
+    running: string;
+  };
 }
 
 export function readHDay(messages: readonly ThreadMessage[]): HDayBrief | null {
@@ -37,7 +47,19 @@ export function HDayView({
   rpc: ReturnType<typeof createSpaceRpc>;
   onOpenIntegrations: () => void;
 }) {
-  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+  );
+  useEffect(() => {
+    const read = () =>
+      setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: Boolean(1),
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
   const now = new Date();
   const weekday = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][
     now.getDay()
@@ -46,6 +68,82 @@ export function HDayView({
 
   async function say(text: string) {
     await rpc.threads.send({ botId, text, clientNonce: `day-${Date.now()}` });
+  }
+
+  if (theme === "dark" && brief.afternoon) {
+    const later = brief.afternoon;
+    return (
+      <div className="h-rede h-rede-embed" data-h-day="" data-theme={theme}>
+        <div className="scroll">
+          <div className="col pad">
+            <div className="date">
+              {weekday}, {month}
+            </div>
+            <h1 className="hello">{later.hello}</h1>
+            <p className="lede">
+              <b>{later.lede}</b> O resto eu sigo.
+            </p>
+            <div className="msg">
+              <span className="av">
+                <img src="/h/svg/h-orb-avatar.svg" alt="" />
+              </span>
+              <div>
+                <p>{later.note}</p>
+                <div className="card need">
+                  <div className="ch">
+                    <span className="av s32">
+                      <img src="/h/svg/a1.svg" alt="" />
+                    </span>
+                    <div className="tt">
+                      <b>{later.slack}</b>
+                      <small>{later.slackSmall}</small>
+                    </div>
+                    <span className="pill need hm">Precisa de você</span>
+                  </div>
+                  <div className="cf split">
+                    <span className="note">Só posta se você aprovar.</span>
+                    <button type="button" className="btn g" onClick={() => void say("Não postar")}>
+                      Não postar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn y"
+                      onClick={() => void say("Ver prévia do Slack")}
+                    >
+                      Ver prévia
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="msg">
+              <span className="av">
+                <img src="/h/svg/h-orb-avatar.svg" alt="" />
+              </span>
+              <div>
+                <p>{later.meanwhile}</p>
+                <div className="chips">
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => void say("Quais e-mails pedem resposta?")}
+                  >
+                    Quais e-mails pedem resposta?
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => void say("Quero um agente que ")}
+                  >
+                    Criar um agente
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -160,40 +258,76 @@ export function HDayView({
           </div>
         </div>
       </div>
-      <div className="dock">
-        <div className="col">
-          <div className="run">
-            <span className="av s24 work">
-              <img src="/h/svg/a7.svg" alt="" />
-            </span>
-            <span>
-              <b>Conciliação Celcoin</b> · {brief.running}
-            </span>
-            <button
-              type="button"
-              className="btn o sm"
-              onClick={() => void say("Parar a Conciliação Celcoin")}
-            >
-              Parar
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
 
+type AgentKind = "need" | "hard" | "work" | "idle" | "off";
+
+function agentState(description: string): { kind: AgentKind; line: string; when: string } {
+  const [kind, line, when] = description.split("|");
+  if (kind === "need" || kind === "hard" || kind === "work" || kind === "idle" || kind === "off") {
+    return { kind, line: line || "", when: when || "" };
+  }
+  return { kind: "idle", line: description, when: "" };
+}
+
+const PILL: Record<AgentKind, string> = {
+  need: "Precisa de você",
+  hard: "Falhou",
+  work: "Trabalhando",
+  idle: "Em dia",
+  off: "Pausado",
+};
+
 export function HAgentsPanel({
   bots,
+  rpc,
   onOpen,
   onCreate,
+  onReconnect,
+  onChanged,
 }: {
   bots: readonly Bot[];
+  rpc: ReturnType<typeof createSpaceRpc>;
   onOpen: (id: string) => void;
   onCreate: () => void;
+  onReconnect: () => void;
+  onChanged: () => void;
 }) {
-  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  const shown = bots.filter((bot) => !bot.archivedAt);
+  const [theme, setTheme] = useState(
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+  );
+  const [tab, setTab] = useState<"all" | "need" | "work" | "off">("all");
+  useEffect(() => {
+    const read = () =>
+      setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: Boolean(1),
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  const shown = bots.filter((bot) => !bot.archivedAt && bot.name !== "H");
+  const rows = shown.map((bot) => ({ bot, state: agentState(bot.description) }));
+  const counts = {
+    all: rows.length,
+    need: rows.filter((row) => row.state.kind === "need" || row.state.kind === "hard").length,
+    work: rows.filter((row) => row.state.kind === "work").length,
+    off: rows.filter((row) => row.state.kind === "off").length,
+  };
+  const visible = rows.filter((row) => {
+    if (tab === "all") return Boolean(1);
+    if (tab === "need") return row.state.kind === "need" || row.state.kind === "hard";
+    return row.state.kind === tab;
+  });
+
+  async function setKind(bot: Bot, kind: AgentKind, line: string) {
+    await rpc.bots.update({ botId: bot.id, description: `${kind}|${line}|Agora` });
+    onChanged();
+  }
+
   return (
     <div className="h-rede h-rede-embed min-w-0 flex-1" data-theme={theme}>
       <div className="page">
@@ -201,30 +335,236 @@ export function HAgentsPanel({
           <div className="ph1">
             <div className="tt">
               <h1>Agentes</h1>
-              <p>{shown.length} agentes de exemplo</p>
+              <p>{counts.all} agentes de exemplo</p>
             </div>
             <button type="button" className="btn p" onClick={onCreate}>
               Novo agente
             </button>
           </div>
+          <div className="segwrap">
+            <div className="seg">
+              {(
+                [
+                  ["all", "Todos", counts.all],
+                  ["need", "Precisam de você", counts.need],
+                  ["work", "Trabalhando", counts.work],
+                  ["off", "Pausados", counts.off],
+                ] as const
+              ).map(([id, label, count]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={tab === id ? "on" : undefined}
+                  onClick={() => setTab(id)}
+                >
+                  {label} {id === "need" ? <b className="c">{count}</b> : <em>{count}</em>}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="lst">
-            {shown.map((bot) => (
+            {visible.map(({ bot, state }) => (
               <div className="li" key={bot.id}>
                 <div className="who">
-                  <BotAvatar color={bot.color} identity={bot.id} size={36} />
+                  <span className={`av s36 ${state.kind === "work" ? "work" : state.kind}`}>
+                    <BotAvatar color={bot.color} identity={bot.id} size={36} />
+                  </span>
                   <div style={{ minWidth: 0 }}>
                     <b>{bot.name}</b>
-                    <small>{bot.description || "Exemplo"}</small>
+                    <small>{state.line || "Exemplo"}</small>
                   </div>
                 </div>
+                <div className="stc">
+                  <span className={`pill ${state.kind}`}>{PILL[state.kind]}</span>
+                </div>
+                <div className="when">{state.when}</div>
                 <div className="act">
-                  <button type="button" className="btn o sm" onClick={() => onOpen(bot.id)}>
-                    Abrir
-                  </button>
+                  {state.kind === "need" ? (
+                    <button type="button" className="btn y sm" onClick={() => onOpen(bot.id)}>
+                      Revisar
+                    </button>
+                  ) : null}
+                  {state.kind === "hard" ? (
+                    <button type="button" className="btn p sm" onClick={onReconnect}>
+                      Reconectar
+                    </button>
+                  ) : null}
+                  {state.kind === "work" ? (
+                    <button
+                      type="button"
+                      className="btn o sm"
+                      onClick={() => void setKind(bot, "off", "Parado por você")}
+                    >
+                      Parar
+                    </button>
+                  ) : null}
+                  {state.kind === "idle" ? (
+                    <button
+                      type="button"
+                      className="btn o sm"
+                      onClick={() => void setKind(bot, "work", "Rodando agora")}
+                    >
+                      Rodar agora
+                    </button>
+                  ) : null}
+                  {state.kind === "off" ? (
+                    <button
+                      type="button"
+                      className="btn o sm"
+                      onClick={() => void setKind(bot, "idle", "Retomado")}
+                    >
+                      Retomar
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ))}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function hVisibleText(text: string): string {
+  const cut = (text.split(/\nh-rede-(?:day|ask|create)\n/)[0] ?? text).trim();
+  return cut.replace(/^pergunta \d+:\s*/, "");
+}
+
+export interface HAsk {
+  step: number;
+  total: number;
+  question: string;
+  options: string[];
+}
+
+export interface HCreateSpec {
+  name: string;
+  color: string;
+  description: string;
+  steps: { t: string; d: string }[];
+}
+
+export function readHFlow(
+  text: string,
+): { kind: "ask"; ask: HAsk } | { kind: "create"; spec: HCreateSpec } | null {
+  const askAt = text.indexOf("\nh-rede-ask\n");
+  if (askAt >= 0) {
+    try {
+      return { kind: "ask", ask: JSON.parse(text.slice(askAt + "\nh-rede-ask\n".length)) as HAsk };
+    } catch {
+      return null;
+    }
+  }
+  const createAt = text.indexOf("\nh-rede-create\n");
+  if (createAt >= 0) {
+    try {
+      return {
+        kind: "create",
+        spec: JSON.parse(text.slice(createAt + "\nh-rede-create\n".length)) as HCreateSpec,
+      };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function HFlowCard({
+  flow,
+  botId,
+  rpc,
+  onOpenBot,
+  onChanged,
+}: {
+  flow: { kind: "ask"; ask: HAsk } | { kind: "create"; spec: HCreateSpec };
+  botId: string;
+  rpc: ReturnType<typeof createSpaceRpc>;
+  onOpenBot: (id: string) => void;
+  onChanged: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
+  async function answer(option: string, step: number) {
+    setPicked(option);
+    await rpc.threads.send({
+      botId,
+      text: `pergunta ${step}: ${option}`,
+      clientNonce: `ask-${Date.now()}`,
+    });
+  }
+
+  async function create(spec: HCreateSpec) {
+    setBusy(Boolean(1));
+    const created = await rpc.bots.create({
+      name: spec.name,
+      color: spec.color,
+      description: spec.description,
+    });
+    await onChanged();
+    setBusy(Boolean(0));
+    onOpenBot(created.id);
+  }
+
+  if (flow.kind === "ask") {
+    const ask = flow.ask;
+    return (
+      <div className="h-rede h-rede-embed" data-h-flow="" data-theme={theme}>
+        <div className="card" style={{ marginTop: 12 }}>
+          <div className="ch">
+            <div className="tt">
+              <b>
+                Pergunta {ask.step} de {ask.total}
+              </b>
+              <small>{ask.question}</small>
+            </div>
+          </div>
+          <div className="rows">
+            {ask.options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className="row"
+                disabled={picked !== null}
+                onClick={() => void answer(option, ask.step)}
+              >
+                <span>{option}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const spec = flow.spec;
+  return (
+    <div className="h-rede h-rede-embed" data-h-flow="" data-theme={theme}>
+      <div className="card" style={{ marginTop: 12 }}>
+        <div className="ch">
+          <span className="av s32">
+            <img src="/h/svg/a1.svg" alt="" />
+          </span>
+          <div className="tt">
+            <b>{spec.name}</b>
+            <small>Primeira rodada · Exemplo</small>
+          </div>
+        </div>
+        <div className="rows">
+          {spec.steps.map((step) => (
+            <div className="row" key={step.t}>
+              <b>{step.t}</b>
+              <span>{step.d}</span>
+            </div>
+          ))}
+        </div>
+        <div className="cf split">
+          <span className="note">Nada começa sem você.</span>
+          <button type="button" className="btn y" disabled={busy} onClick={() => void create(spec)}>
+            {busy ? "Criando…" : "Criar agente"}
+          </button>
         </div>
       </div>
     </div>

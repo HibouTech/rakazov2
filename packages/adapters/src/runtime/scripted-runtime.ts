@@ -844,6 +844,8 @@ code-b
       },
     ];
   }
+  const created = hRedeCreateTurn(spoken);
+  if (created) return [{ assistant: created, complete: Boolean(1) }];
   return [
     {
       assistant: `Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.\n\n${hRedeTaskExample()}`,
@@ -851,6 +853,55 @@ code-b
       complete: Boolean(1),
     },
   ];
+}
+
+/** Question cards and the first-round timeline, marked so the chat can render them. */
+function hRedeCreateTurn(spoken: string): string | undefined {
+  const text = spoken.toLowerCase();
+  if (text.startsWith("pergunta 3")) {
+    return [
+      "Primeira rodada, em exemplo.",
+      "h-rede-create",
+      JSON.stringify({
+        name: "Conferência de repasses",
+        color: "#0D0D0D::h_a1",
+        description: "idle|Conferência de repasses|Dias úteis, 08:00",
+        steps: [
+          { t: "08:00", d: "Leu o extrato de exemplo." },
+          { t: "08:01", d: "Conferiu 140 TEDs de exemplo." },
+          { t: "08:02", d: "Separou 3 diferenças para você." },
+        ],
+      }),
+    ].join("\n");
+  }
+  if (text.startsWith("pergunta 2")) {
+    return [
+      "O que ele nunca faz?",
+      "h-rede-ask",
+      JSON.stringify({
+        step: 3,
+        total: 3,
+        question: "O que ele nunca faz?",
+        options: [
+          "Nunca move dinheiro. Nunca envia nada sem você.",
+          "Pode enviar, e me avisa depois.",
+        ],
+      }),
+    ].join("\n");
+  }
+  if (text.includes("quero um agente") || text.includes("criar um agente")) {
+    return [
+      "Para quem ele trabalha, e o que entrega?",
+      "h-rede-ask",
+      JSON.stringify({
+        step: 2,
+        total: 3,
+        question: "Para quem ele trabalha, e o que entrega?",
+        options: ["Financeiro, um resumo das diferenças", "Comercial, uma lista de propostas"],
+      }),
+    ].join("\n");
+  }
+  return undefined;
 }
 
 /** The outcome a helper-result turn relays, from the block its prompt wraps it in. */

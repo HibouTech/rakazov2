@@ -33,6 +33,21 @@
   main:has([data-h-day]) [data-testid="chat-header"] {
     display: none;
   }
+  main:has([data-h-day]) [data-testid="transcript"] {
+    --chat-top-clearance: 4px;
+    padding-bottom: 4px;
+  }
+  [data-testid="transcript"]:has([data-h-flow]) {
+    padding-bottom: 220px;
+  }
+}
+
+/* The package column replaces the icon rail. Tools live inside the 248px sidebar. */
+[data-testid="app-rail"] {
+  display: none;
+}
+[data-testid="bots-sidebar"] {
+  --sidebar-width: 248px;
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

@@ -6,6 +6,7 @@ import {
   composerMentionQuery,
   composerMentionsForPrompt,
   composerSelectedMentions,
+  H_REDE_CONCILIACAO,
   mentionChipKey,
   newClientId,
   replyAttachment,
@@ -742,6 +743,32 @@ const ComposerBody = memo(function Composer({
           onAction={runSlashAction}
         />
       ) : null}
+      {activeName === "H" ? (
+        <div className="h-rede h-rede-embed">
+          <div className="run">
+            <span className="av s24 work">
+              <img src="/h/svg/a7.svg" alt="" />
+            </span>
+            <span>
+              <b>Conciliação Celcoin</b> ·{" "}
+              {document.documentElement.dataset.theme === "dark"
+                ? H_REDE_CONCILIACAO.afternoon
+                : H_REDE_CONCILIACAO.morning}
+            </span>
+            <button
+              type="button"
+              className="btn o sm"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("h-rede-send", { detail: "Parar a Conciliação Celcoin" }),
+                )
+              }
+            >
+              Parar
+            </button>
+          </div>
+        </div>
+      ) : null}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Padding redirects to the keyboard-accessible textarea. */}
       <div
         ref={composerBarRef}
@@ -760,7 +787,7 @@ const ComposerBody = memo(function Composer({
           event.preventDefault();
           textareaRef.current?.focus({ preventScroll: true });
         }}
-        className={`grid content-end items-center rounded-[26px] border pe-2.5 ps-3 transition-colors data-[expanded=true]:rounded-[18px] [&_button:disabled]:pointer-events-auto ${
+        className={`grid content-end items-center rounded-[18px] border pe-2.5 ps-3 transition-colors [&_button:disabled]:pointer-events-auto ${
           point === "pill"
             ? "point-pill border-transparent bg-transparent"
             : `border-border focus-within:border-input ${docked ? "bg-card" : point ? "bg-popover" : "bg-background dark:bg-card"}`

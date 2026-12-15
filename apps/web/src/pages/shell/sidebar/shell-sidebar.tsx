@@ -6,6 +6,14 @@ import type {
   SwitchableAccount,
   WorkspaceAppDescriptor,
 } from "@rakazo/contracts";
+
+const TOOL_LABEL: Record<string, string> = {
+  mail: "E-mail",
+  calendar: "Agenda",
+  board: "Quadro",
+  collections: "Coleções",
+};
+
 import { MAX_SIGNED_IN_ACCOUNTS } from "@rakazo/contracts";
 import { accountDisplay } from "@rakazo/core";
 import {
@@ -20,7 +28,6 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { useEffect, useState } from "react";
 import { FeedbackDialog } from "../../../components/account/FeedbackDialog";
-import { OnboardingChecklist } from "../../../components/account/OnboardingChecklist";
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
 import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
@@ -292,6 +299,26 @@ export function ShellSidebar({
               >
                 <Trans>Configurações</Trans>
               </button>
+              {workspaceApps.length > 0 ? (
+                <div className="mt-3 flex flex-col gap-0.5">
+                  <span className="px-2.5 text-[12px] font-medium text-muted-foreground">
+                    <Trans>Ferramentas</Trans>
+                  </span>
+                  {workspaceApps.map((app) => (
+                    <button
+                      key={app.id}
+                      type="button"
+                      className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium text-muted-foreground"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        navigate(app.webPath);
+                      }}
+                    >
+                      {TOOL_LABEL[app.id] ?? app.id}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <div className="mt-3 flex items-center justify-between px-2.5">
                 <span className="text-[12px] font-medium text-muted-foreground">
                   <Trans>Seus agentes</Trans>
@@ -321,7 +348,7 @@ export function ShellSidebar({
               className="mx-2.5 mb-3 w-auto rounded-xl bg-card dark:bg-input border border-border text-muted-foreground focus-within:border-ring"
             >
               <InputGroupAddon>
-                <Search size={16} strokeWidth={1.8} aria-hidden="Boolean(1)" />
+                <Search size={16} strokeWidth={1.8} aria-hidden={Boolean(1)} />
               </InputGroupAddon>
               <InputGroupInput
                 value={activityMode ? activityFilters.query : query}
@@ -358,11 +385,11 @@ export function ShellSidebar({
                     onClick={() => setActivityFiltersExpanded((expanded) => !expanded)}
                     className="relative rounded-lg"
                   >
-                    <SlidersHorizontal size={16} aria-hidden="Boolean(1)" />
+                    <SlidersHorizontal size={16} aria-hidden={Boolean(1)} />
                     {activityFilterCount > 0 ? (
                       <span
                         data-testid="activity-filter-indicator"
-                        aria-hidden="Boolean(1)"
+                        aria-hidden={Boolean(1)}
                         className="absolute end-1 top-1 size-1.5 rounded-full bg-primary"
                       />
                     ) : null}
@@ -438,24 +465,6 @@ export function ShellSidebar({
             {archived}
           </div>
           <div className={mini ? "hidden" : "flex flex-col gap-2"}>
-            <OnboardingChecklist
-              onWriteMessage={() => setMobileOpen(false)}
-              onOpenIntegrations={() => {
-                setMobileOpen(false);
-                openIntegrations();
-              }}
-              onOpenRoutines={() => {
-                setMobileOpen(false);
-                if (window.location.pathname.includes("/groups/") && bots[0]) {
-                  navigate(`/app/${bots[0].id}`);
-                }
-                setPanel("routines");
-              }}
-              onCreateBot={() => {
-                setMobileOpen(false);
-                setCreateBotOpen(Boolean(1));
-              }}
-            />
             <PasskeyOffer />
           </div>
           <ShellSidebarFooter

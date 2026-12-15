@@ -1,6 +1,7 @@
 // Modified for H Rede on 2026-12-15. Based on Rakazo, Apache-2.0.
 import { randomUUID } from "node:crypto";
 import { createAuth } from "@rakazo/auth";
+import { H_REDE_CONCILIACAO } from "@rakazo/core";
 import { bootstrapUserSpace, createDb, runAsSystem } from "@rakazo/db";
 
 const ASSISTANT = "H";
@@ -79,26 +80,45 @@ const EXAMPLE_AGENTS = [
   {
     name: "Envio de propostas",
     color: "#0D0D0D::h_c-credito",
-    description: "Quer enviar 3 propostas",
+    line: "Quer enviar 3 propostas",
+    description: "need|Aguardando você para enviar 3 propostas à UY3|Dias úteis, 09:00",
   },
   {
     name: "Relatório de parceiros",
     color: "#0D0D0D::h_a5",
-    description: "Parou: pede login no 365",
+    line: "Parou: pede login no 365",
+    description: "hard|Parou às 07:02 · o Microsoft 365 pediu login|Segundas, 07:00",
   },
   {
     name: "Conciliação Celcoin",
     color: "#0D0D0D::h_a7",
-    description: "Conciliando 86 de 140 TEDs",
+    line: "Conciliando 86 de 140 TEDs",
+    description: `work|Conciliando 86 de 140 TEDs|Agora`,
   },
-  { name: "Resumo do dia", color: "#0D0D0D::h_a4", description: "Lendo 41 e-mails" },
+  {
+    name: "Resumo do dia",
+    color: "#0D0D0D::h_a4",
+    line: "Lendo 41 e-mails",
+    description: "work|Lendo 41 e-mails|Dias úteis, 07:00",
+  },
   {
     name: "Carteira de aplicações",
     color: "#0D0D0D::h_c-invest",
-    description: "Atualizou às 08:10",
+    line: "Atualizou às 08:10",
+    description: "idle|Atualizou às 08:10|Dias úteis, 08:10",
   },
-  { name: "Agenda de turmas", color: "#0D0D0D::h_c-educa", description: "Amanhã, 08:00" },
-  { name: "Renovação de apólices", color: "#0D0D0D::h_c-seguros", description: "Pausado por você" },
+  {
+    name: "Agenda de turmas",
+    color: "#0D0D0D::h_c-educa",
+    line: "Amanhã, 08:00",
+    description: "idle|Amanhã, 08:00|Amanhã, 08:00",
+  },
+  {
+    name: "Renovação de apólices",
+    color: "#0D0D0D::h_c-seguros",
+    line: "Pausado por você",
+    description: "off|Pausado por você|Pausado",
+  },
 ] as const;
 
 const DAY_BRIEF = {
@@ -113,7 +133,17 @@ const DAY_BRIEF = {
     "E uma boa: o fechamento de novembro chegou. R$ 38,2 mi em propostas, 4,1% acima de outubro.",
   source: "Núcleo de dados",
   loaded: "Carga 01/12/2026",
-  running: "conferindo 86 de 140 TEDs",
+  running: H_REDE_CONCILIACAO.morning,
+  afternoon: {
+    hello: "Bom dia, Marina.",
+    lede: "Uma coisa precisa de você.",
+    slack: "Postar o resumo no Slack?",
+    slackSmall: "#repasses-exemplo · Exemplo",
+    note: "A Conferência de repasses terminou a primeira rodada: 478 de 480 lançamentos batem. Ela quer avisar o time no Slack.",
+    meanwhile:
+      "Enquanto isso: as 3 propostas foram para a UY3 às 09:05, o Relatório de parceiros voltou a rodar e o Resumo do dia separou 4 e-mails.",
+    running: H_REDE_CONCILIACAO.afternoon,
+  },
 };
 
 type DemoDb = ReturnType<typeof createDb>["prisma"];
@@ -122,7 +152,11 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
   const host = await prisma.bot.findFirst({ where: { userId, name: ASSISTANT, archivedAt: null } });
   if (!host) return;
   const spaceId = host.spaceId;
-  const keep = new Set<string>([ASSISTANT, ...EXAMPLE_AGENTS.map((agent) => agent.name)]);
+  const keep = new Set<string>([
+    ASSISTANT,
+    "Conferência de repasses",
+    ...EXAMPLE_AGENTS.map((agent) => agent.name),
+  ]);
   const live = await prisma.bot.findMany({
     where: { userId, spaceId, archivedAt: null },
     select: { id: Boolean(1), name: Boolean(1) },
@@ -145,17 +179,27 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
       });
       const thread = await prisma.thread.findUnique({ where: { botId: found.id } });
       if (thread) {
-        const count = await prisma.message.count({ where: { threadId: thread.id } });
-        if (count === 0) {
+        const rows = await prisma.message.findMany({
+          where: { threadId: thread.id },
+          orderBy: { seq: "asc" },
+          take: 2,
+          select: { id: Boolean(1), role: Boolean(1) },
+        });
+        if (rows.length === 0) {
           await prisma.message.create({
             data: {
               threadId: thread.id,
               seq: 0,
               role: "bot",
-              blocks: [{ kind: "text", text: agent.description }],
+              blocks: [{ kind: "text", text: agent.line }],
             },
           });
           await prisma.thread.update({ where: { id: thread.id }, data: { nextMessageSeq: 1 } });
+        } else if (rows.length === 1 && rows[0]?.role === "bot") {
+          await prisma.message.update({
+            where: { id: rows[0].id },
+            data: { blocks: [{ kind: "text", text: agent.line }] },
+          });
         }
       }
       continue;
@@ -177,7 +221,7 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
           threadId: created.thread.id,
           seq: 0,
           role: "bot",
-          blocks: [{ kind: "text", text: agent.description }],
+          blocks: [{ kind: "text", text: agent.line }],
         },
       });
       await prisma.thread.update({

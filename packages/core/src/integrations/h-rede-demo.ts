@@ -7,10 +7,141 @@ export const H_REDE_SAMPLE_DATE_LABEL = "1 de dezembro de 2026";
 
 export type HRedeSourceId =
   | "h-rede-nucleo"
+  | "h-rede-orbit"
+  | "h-rede-hiboupay"
+  | "h-rede-celcoin"
+  | "h-rede-uy3"
   | "h-rede-microsoft-365"
   | "h-rede-google"
   | "h-rede-slack"
   | "h-rede-jira";
+
+/** The conciliação line the day brief and the composer share. */
+export const H_REDE_CONCILIACAO = {
+  morning: "conferindo 86 de 140 TEDs",
+  afternoon: "conferindo 122 de 140 TEDs",
+} as const;
+
+export type HRedeCard = {
+  id: HRedeSourceId;
+  band: "grupo" | "dia";
+  title: string;
+  blurb: string;
+  initials: string;
+  badge?: string;
+  ours: boolean;
+  level: 1 | 2 | 3;
+  levelLabel: string;
+  status: "on" | "expired" | "off";
+};
+
+/** Layout of the integrations screen. The server serves the same ids as presets. */
+export const H_REDE_CARDS: readonly HRedeCard[] = [
+  {
+    id: "h-rede-nucleo",
+    band: "grupo",
+    title: "Núcleo de dados do Grupo H",
+    blurb:
+      "Produção, lojas e metas de exemplo via MCP. Toda resposta mostra a fonte e a data da carga.",
+    initials: "",
+    ours: Boolean(1),
+    level: 1,
+    levelLabel: "Só leitura",
+    status: "on",
+  },
+  {
+    id: "h-rede-orbit",
+    band: "grupo",
+    title: "Orbit",
+    blurb: "Parceiros, leads e comissões.",
+    initials: "Or",
+    badge: "Grupo H",
+    ours: Boolean(1),
+    level: 2,
+    levelLabel: "Lê e rascunha",
+    status: "on",
+  },
+  {
+    id: "h-rede-hiboupay",
+    band: "grupo",
+    title: "HibouPay",
+    blurb: "Pedidos e pagamentos das lojas.",
+    initials: "Hp",
+    badge: "Grupo H",
+    ours: Boolean(1),
+    level: 1,
+    levelLabel: "Só leitura",
+    status: "on",
+  },
+  {
+    id: "h-rede-celcoin",
+    band: "grupo",
+    title: "Celcoin",
+    blurb: "Extrato, Pix e boletos. Prepara, você executa.",
+    initials: "Ce",
+    badge: "Parceiro",
+    ours: Boolean(0),
+    level: 1,
+    levelLabel: "Só leitura",
+    status: "on",
+  },
+  {
+    id: "h-rede-uy3",
+    band: "grupo",
+    title: "UY3",
+    blurb: "Esteira de crédito e propostas.",
+    initials: "U3",
+    badge: "Parceiro",
+    ours: Boolean(0),
+    level: 3,
+    levelLabel: "Posta se aprovado",
+    status: "on",
+  },
+  {
+    id: "h-rede-google",
+    band: "dia",
+    title: "Google Workspace",
+    blurb: "Agenda, Drive, Docs e Gmail.",
+    initials: "Gw",
+    ours: Boolean(0),
+    level: 2,
+    levelLabel: "Lê e rascunha",
+    status: "on",
+  },
+  {
+    id: "h-rede-microsoft-365",
+    band: "dia",
+    title: "Microsoft 365",
+    blurb: "Outlook, Teams e arquivos.",
+    initials: "M3",
+    ours: Boolean(0),
+    level: 2,
+    levelLabel: "Lê e rascunha",
+    status: "expired",
+  },
+  {
+    id: "h-rede-slack",
+    band: "dia",
+    title: "Slack",
+    blurb: "Canais e mensagens.",
+    initials: "Sl",
+    ours: Boolean(0),
+    level: 3,
+    levelLabel: "Posta se aprovado",
+    status: "on",
+  },
+  {
+    id: "h-rede-jira",
+    band: "dia",
+    title: "Jira",
+    blurb: "Tarefas e projetos.",
+    initials: "Ji",
+    ours: Boolean(0),
+    level: 2,
+    levelLabel: "Lê e rascunha",
+    status: "off",
+  },
+];
 
 type HRedeSource = {
   id: HRedeSourceId;
@@ -35,6 +166,39 @@ export const H_REDE_SOURCES: readonly HRedeSource[] = [
     fonte: "Núcleo de dados",
     answer:
       "Faturamento de exemplo em novembro de 2026: R$ 1.284.600, em 42 lojas de exemplo. O número é fictício.",
+  },
+  {
+    id: "h-rede-orbit",
+    name: "Orbit (exemplo)",
+    description: "Parceiros, leads e comissões de exemplo. Sem login.",
+    tool: "consultar_orbit",
+    fonte: "Orbit (exemplo)",
+    answer: "12 parceiros de exemplo com comissão em aberto. O número é fictício.",
+  },
+  {
+    id: "h-rede-hiboupay",
+    name: "HibouPay (exemplo)",
+    description: "Pedidos e pagamentos de exemplo. Sem login. Só leitura.",
+    tool: "consultar_hiboupay",
+    fonte: "HibouPay (exemplo)",
+    answer: "Pedidos de exemplo no dia: 86 pagos e 4 em análise. O número é fictício.",
+  },
+  {
+    id: "h-rede-celcoin",
+    name: "Celcoin (exemplo)",
+    description: "Extrato, Pix e boletos de exemplo. Prepara, você executa. Nunca move dinheiro.",
+    tool: "consultar_celcoin",
+    fonte: "Celcoin (exemplo)",
+    answer:
+      "Extrato de exemplo: 140 TEDs, 86 conferidos. A conciliação prepara. Você executa. O número é fictício.",
+  },
+  {
+    id: "h-rede-uy3",
+    name: "UY3 (exemplo)",
+    description: "Esteira de crédito e propostas de exemplo. Nada sai sem você.",
+    tool: "consultar_uy3",
+    fonte: "UY3 (exemplo)",
+    answer: "3 propostas de exemplo aguardam o seu envio. Nada sai sem você. O número é fictício.",
   },
   {
     id: "h-rede-microsoft-365",

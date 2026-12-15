@@ -145,6 +145,16 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     setBootstrapMe,
     refreshBots,
   } = roster;
+  useEffect(() => {
+    const send = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      const host = botsRef.current.find((bot) => bot.name === "H");
+      if (!host || !text) return;
+      void rpc.threads.send({ botId: host.id, text, clientNonce: `h-rede-${Date.now()}` });
+    };
+    window.addEventListener("h-rede-send", send);
+    return () => window.removeEventListener("h-rede-send", send);
+  }, [botsRef, rpc]);
   const snoozeNow = useSnoozeClock([
     ...bots,
     ...groups,
@@ -749,8 +759,11 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       {searchParams.get("agentes") === "1" ? (
         <HAgentsPanel
           bots={bots}
+          rpc={rpc}
           onOpen={(id) => navigate(`/app/${id}`)}
           onCreate={() => dialogs.setCreateBotOpen(Boolean(1))}
+          onReconnect={() => setOverlay({ kind: "integrations" })}
+          onChanged={() => void refreshBots()}
         />
       ) : (
         <ChatColumn

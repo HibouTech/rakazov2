@@ -64,6 +64,7 @@ import { PointSourceCard } from "../point-ask/point-ask-lazy";
 import { PointPanelContext } from "../point-ask/point-panel-context";
 import { QuoteWells, ReplyLine } from "./chat-context";
 import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
+import { hVisibleText } from "./h-day";
 import { HRedeSourcedAnswer, hRedeSourceParts } from "./h-rede-source";
 import type { GalleryImage } from "./image-gallery";
 import { MessageImageRow } from "./image-gallery";
@@ -382,7 +383,9 @@ export const MessageView = memo(function MessageView({
                   );
                 }
                 if (block.kind === "text" || block.kind === "progress") {
-                  const sourced = block.kind === "text" ? hRedeSourceParts(block.text) : null;
+                  const visible = hVisibleText(block.text);
+                  if (!visible) return null;
+                  const sourced = block.kind === "text" ? hRedeSourceParts(visible) : null;
                   return (
                     <div
                       key={i}
@@ -396,7 +399,7 @@ export const MessageView = memo(function MessageView({
                           renderMention={renderMention}
                           onOpenPage={openPage}
                         >
-                          {block.text}
+                          {visible}
                         </ChatMarkdown>
                       )}
                     </div>
@@ -521,6 +524,8 @@ export const MessageView = memo(function MessageView({
             );
           }
           if (block.kind === "progress") {
+            const visible = hVisibleText(block.text);
+            if (!visible) return null;
             return (
               <div
                 key={i}
@@ -532,7 +537,7 @@ export const MessageView = memo(function MessageView({
                   dir="auto"
                 >
                   <ChatMarkdown streaming renderMention={renderMention} onOpenPage={openPage}>
-                    {block.text}
+                    {visible}
                   </ChatMarkdown>
                 </div>
               </div>
@@ -766,14 +771,16 @@ export const MessageView = memo(function MessageView({
                   dir="auto"
                 >
                   {i === firstTextIndex ? quoteWells : null}
-                  <LinkifiedText onOpenPage={openPage}>{block.text}</LinkifiedText>
+                  <LinkifiedText onOpenPage={openPage}>{hVisibleText(block.text)}</LinkifiedText>
                 </div>
                 {i === hoverAnchorIndex ? hoverActions : null}
               </div>
             );
           }
           if (block.kind === "text") {
-            const sourced = hRedeSourceParts(block.text);
+            const visible = hVisibleText(block.text);
+            if (!visible) return null;
+            const sourced = hRedeSourceParts(visible);
             return (
               <div
                 key={i}
@@ -789,7 +796,7 @@ export const MessageView = memo(function MessageView({
                       <HRedeSourcedAnswer parts={sourced} />
                     ) : (
                       <ChatMarkdown renderMention={renderMention} onOpenPage={openPage}>
-                        {block.text}
+                        {visible}
                       </ChatMarkdown>
                     )}
                   </div>

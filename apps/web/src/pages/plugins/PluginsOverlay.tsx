@@ -572,7 +572,7 @@ export function PluginsOverlay({
                         className="rounded-full px-3.5 text-body-sm"
                         onClick={() => setCategory(H_REDE_PREVIEW_CATEGORY)}
                       >
-                        Simulados 5
+                        Exemplo
                       </Button>
                     </Fragment>
                   ),

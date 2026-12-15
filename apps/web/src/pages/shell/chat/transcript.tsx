@@ -62,7 +62,7 @@ import type { ImportSetupTarget } from "../bots/import-setup-card";
 import { PointPanelContext } from "../point-ask/point-panel-context";
 import { isEditableTarget } from "../shell-shortcuts";
 import { TimeSeparator, UnreadDivider } from "./chat-context";
-import { HDayView, readHDay } from "./h-day";
+import { HDayView, HFlowCard, readHDay, readHFlow } from "./h-day";
 import { HRedeHero } from "./h-rede-hero";
 import type { GalleryImage } from "./image-gallery";
 import { galleryImageKey, ImageGalleryProvider } from "./image-gallery";
@@ -931,6 +931,24 @@ export const Transcript = memo(function Transcript({
                   </Fragment>
                 );
               })}
+          {!showDay && "botId" in artifactTarget
+            ? (() => {
+                const last = messages.findLast((message) => message.role === "bot");
+                const text = last?.blocks.find((block) => block.kind === "text");
+                const flow = text && text.kind === "text" ? readHFlow(text.text) : null;
+                if (!flow) return null;
+                return (
+                  <HFlowCard
+                    key={last.id}
+                    flow={flow}
+                    botId={artifactTarget.botId}
+                    rpc={rpc}
+                    onOpenBot={onOpenBot}
+                    onChanged={onBotChanged}
+                  />
+                );
+              })()
+            : null}
           {running &&
           !messages.some(
             (message) => message.id.startsWith("progress:") && liveMessageComposing(message.blocks),
