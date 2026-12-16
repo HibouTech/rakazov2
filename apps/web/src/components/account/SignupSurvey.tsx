@@ -273,9 +273,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
               <Trans>Use your own AI or ours</Trans>
             </SectionHeading>
             <p className="mt-3 max-w-[340px] text-body-lg text-muted-foreground">
-              <Trans>
-                Use your ChatGPT or Claude subscription, add an API key, or buy AI credits.
-              </Trans>
+              <Trans>Use uma chave de API. A entrada com a assinatura Claude fica desligada.</Trans>
             </p>
           </div>
         ) : null}

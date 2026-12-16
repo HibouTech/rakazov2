@@ -173,6 +173,7 @@ export async function promptFocus(
     {
       kind: "choice",
       question: "What do you want me on first?",
+      subtitle: "Núcleo, Microsoft 365, Google, Slack e Jira respondem com dados de exemplo.",
       options: FOCUS_OPTIONS.map(({ id, letter, label }) => ({ id, letter, label })),
     },
   ];

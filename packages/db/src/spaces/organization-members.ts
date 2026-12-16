@@ -26,7 +26,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * or an invitation never resets the counts. The address appears only as a keyed hash. */
 const INVITATION_SENT = "organization.invitation.sent";
 /** The Space each person gets when they join, theirs alone until they share it. */
-const OWN_SPACE_NAME = "Personal";
+const OWN_SPACE_NAME = "Pessoal";
 
 const PENDING = "pending";
 

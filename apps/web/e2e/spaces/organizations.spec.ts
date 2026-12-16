@@ -71,7 +71,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   let settings = await openUserSettings(page);
   await settings.getByTestId("settings-nav-organization").click();
   const single = settings.getByTestId("organization-settings");
-  await expect(single.getByLabel("Name")).toHaveValue("Personal");
+  await expect(single.getByLabel("Name")).toHaveValue("Pessoal");
   await expect(single.getByRole("button", { name: /^Members/ })).toBeVisible();
   // The options menu is in the page header, next to the close button.
   await settings
@@ -90,7 +90,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await page.keyboard.press("Escape");
 
   let menu = await openOrganizationMenu(page);
-  await expect(menu.getByRole("button", { name: "Personal", exact: true })).toHaveAttribute(
+  await expect(menu.getByRole("button", { name: "Pessoal", exact: true })).toHaveAttribute( // pragma: allowlist secret
     "aria-current",
     "true",
   );
@@ -124,7 +124,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await expect(page.getByRole("heading", { name: "Connect a model" })).toBeVisible();
 
   const { organizations } = await rpc<OrganizationList>(page, "organizations/list", {});
-  const personal = organizations.find((organization) => organization.name === "Personal")!;
+  const personal = organizations.find((organization) => organization.name === "Pessoal")!;
   const work = organizations.find((organization) => organization.name === "Work")!;
   expect(organizations).toHaveLength(2);
   expect(await selectedSpace(page)).toBe(work.defaultSpaceId);
@@ -134,7 +134,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
     "aria-checked",
     "true",
   );
-  await expect(page.getByRole("menuitemradio", { name: "Personal" })).toHaveAttribute(
+  await expect(page.getByRole("menuitemradio", { name: "Pessoal" })).toHaveAttribute(
     "aria-checked",
     "false",
   );
@@ -142,13 +142,13 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   holdModelStep = false;
   await Promise.all([...rewrites]);
   await page.unrouteAll({ behavior: "ignoreErrors" });
-  await page.getByRole("menuitemradio", { name: "Personal" }).click();
+  await page.getByRole("menuitemradio", { name: "Pessoal" }).click();
   await chatOpened(page, "");
   expect(await selectedSpace(page)).toBe(personal.defaultSpaceId);
 
   // Two organizations: both are listed, the active one checked.
   menu = await openOrganizationMenu(page);
-  await expect(menu.getByRole("button", { name: "Personal", exact: true })).toHaveAttribute(
+  await expect(menu.getByRole("button", { name: "Pessoal", exact: true })).toHaveAttribute( // pragma: allowlist secret
     "aria-current",
     "true",
   );
@@ -187,13 +187,13 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   // Open Scout first, so the roster settling on the new bots cannot pass for the switch away.
   await page.goto(workChat);
   await expect(page.getByPlaceholder("Message Scout")).toBeVisible();
-  await switchFromAvatarMenu(page, "Personal", personal.defaultSpaceId);
+  await switchFromAvatarMenu(page, "Pessoal", personal.defaultSpaceId);
 
   // The rail lists both organizations and marks unread chats waiting in the other one.
   await inWork("threads/markUnread", { botId: scout.id });
   await page.reload();
   const rail = page.getByTestId("app-rail");
-  await expect(rail.getByRole("button", { name: "Personal", exact: true })).toHaveAttribute(
+  await expect(rail.getByRole("button", { name: "Pessoal", exact: true })).toHaveAttribute( // pragma: allowlist secret
     "aria-current",
     "true",
   );
@@ -217,7 +217,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
     name: "Standup",
     botIds: [scout.id, helper.id],
   });
-  await switchFromAvatarMenu(page, "Personal", personal.defaultSpaceId);
+  await switchFromAvatarMenu(page, "Pessoal", personal.defaultSpaceId);
   await page.goto(`/app/g/${standup.id}`);
   await expect.poll(() => selectedSpace(page)).toBe(work.defaultSpaceId);
   await expect(page).toHaveURL((url) => url.pathname === `/app/g/${standup.id}`);
@@ -236,7 +236,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
         (item) => item.name,
       ),
     )
-    .toEqual(["Personal", "Acme"]);
+    .toEqual(["Pessoal", "Acme"]);
 
   await settings
     .getByTestId("settings-header")
@@ -258,7 +258,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
 
   menu = await openOrganizationMenu(page);
   await expect(menu.getByRole("button", { name: "Acme", exact: true })).toHaveCount(0);
-  await expect(menu.getByRole("button", { name: "Personal", exact: true })).toHaveAttribute(
+  await expect(menu.getByRole("button", { name: "Pessoal", exact: true })).toHaveAttribute( // pragma: allowlist secret
     "aria-current",
     "true",
   );

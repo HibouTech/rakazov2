@@ -6,7 +6,10 @@ import { BotAvatar, Button } from "@rakazo/ui-web";
 import { HardDrive, Maximize2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { ComputersUnavailableHint } from "../../../components/computers/ComputersUnavailableHint";
-import { runsOnUserMachine } from "../../../lib/computers/computer-sandbox";
+import {
+  computersAreUnavailable,
+  runsOnUserMachine,
+} from "../../../lib/computers/computer-sandbox";
 import { screenFrames, screenIframeSandbox } from "../../../lib/computers/computer-screen";
 import { DesktopKindEmptyState } from "./computer-view";
 
@@ -91,6 +94,18 @@ function ComputerPreview({
   onOpenComputerSettings,
   onOpen,
 }: Omit<ComputerPanelProps, "cleaningUpDisk" | "onCleanUpDisk" | "onDismissDiskWarning">) {
+  // No provider is configured. A failed boot would look like a dead Reconnect.
+  if (computersAreUnavailable(sandboxProvider)) {
+    return (
+      <p
+        data-testid="computer-preview"
+        data-state="unavailable"
+        className="text-body text-muted-foreground"
+      >
+        Sem computador nesta prévia. O agente conversa, pesquisa e usa as integrações conectadas.
+      </p>
+    );
+  }
   // A clickable preview invites a boot that costs money, so an idle computer only wakes from its button.
   const idle =
     !computerOpen &&

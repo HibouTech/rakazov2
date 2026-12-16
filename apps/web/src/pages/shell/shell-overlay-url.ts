@@ -106,5 +106,6 @@ export function shellOverlaySearch(params: URLSearchParams): string {
   const next = withShellOverlay(new URLSearchParams(), readShellOverlay(params));
   // The plan choice opens above the shell from its own link, so it survives the redirect too.
   carryPlanSelection(params, next);
+  if (params.get("agentes") === "1") next.set("agentes", "1");
   return searchString(next);
 }

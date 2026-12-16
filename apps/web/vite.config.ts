@@ -40,6 +40,7 @@ export default defineConfig(({ command, mode }) => {
   let proxyHosts: readonly string[] | true = [];
   const proxy = apiProxy(api, () => proxyHosts);
   return {
+    envDir: path.resolve(import.meta.dirname, "../.."),
     build: {
       sourcemap: true,
       rolldownOptions: {

@@ -1,11 +1,11 @@
 import type { Bot } from "@rakazo/contracts";
-import { shownBotThreadId } from "@rakazo/core";
+import { chatThreadKey, composerDraftKey, shownBotThreadId } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
 import type { Ref } from "react";
-import { Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import { CallCard } from "../components/call/CallCard";
 import { IncomingCall } from "../components/call/IncomingCall";
 import { ComputerUpdateProgress } from "../components/computers/ComputerUpdateProgress";
@@ -13,6 +13,7 @@ import { PageLoading } from "../components/PageLoading";
 import { PageViewHost } from "../components/pages/PageViewHost";
 import { authClient } from "../lib/auth/auth";
 import { toolActivityPreference } from "../lib/chat/tool-activity-preference";
+import { replaceComposerDraft } from "../lib/composer/composer-draft";
 import { composerEnterToSendPreference } from "../lib/composer/composer-enter-to-send-pref";
 import { PagesProvider, usePagesForChat } from "../lib/pages/pages";
 import { desktopBridge } from "../lib/platform/desktop";
@@ -24,6 +25,7 @@ import type { RpcClient } from "../lib/query/rpc";
 import { createSpaceRpc, selectedSpaceId } from "../lib/query/rpc";
 import { SpaceRpcProvider } from "../lib/query/space-rpc";
 import { InboundOriginProvider } from "../lib/routines/inbound-url";
+import { useWorkspaceApps } from "../lib/use-lab";
 import { useRailSpaceSwitch } from "./shell/app-rail";
 import type { CreateBotDialogInput } from "./shell/bots/create-bot-dialog";
 import { createBotInSpace } from "./shell/bots/create-bot-in-space";
@@ -32,6 +34,22 @@ import { useTeaching } from "./shell/bots/use-teaching";
 import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
+import { HAgentsPanel } from "./shell/chat/h-day";
+
+const CREATE_AGENT_DRAFT = "Quero um agente que ";
+
+function askHForAgent(bots: readonly Bot[], navigate: (path: string) => void) {
+  const host = bots.find((bot) => bot.name === "H");
+  if (!host) {
+    navigate("/app");
+    return;
+  }
+  const key = chatThreadKey(composerDraftKey({ botId: host.id }), host.threadId);
+  replaceComposerDraft(key, CREATE_AGENT_DRAFT, []);
+  sessionStorage.setItem("h-rede-focus-composer", key);
+  navigate(`/app/${host.id}`);
+}
+
 import { Transcript } from "./shell/chat/transcript";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
@@ -47,6 +65,7 @@ import { useComposerModelShortcuts } from "./shell/composer/use-composer-model-s
 import { ComputerOverlay } from "./shell/computers/computer-overlay";
 import { ComputerPanel } from "./shell/computers/computer-panel";
 import { useComputerControls, useComputerState } from "./shell/computers/use-computer";
+import { HTabBar } from "./shell/h-tabbar";
 import { HostComputerPrompt } from "./shell/host-computer-prompt";
 import { usePointAsk } from "./shell/point-ask/use-point-ask";
 import { rightPanelStorageKey } from "./shell/right-panel-state";
@@ -99,10 +118,12 @@ export function ShellPage() {
 
 function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement> }) {
   const { botId, groupId } = useParams();
+  const location = useLocation();
   const [shellSpaceId] = useState(selectedSpaceId);
   const [rpc] = useState(() => createSpaceRpc(shellSpaceId));
   const session = authClient.useSession();
   const userId = session.data?.user.id;
+  const workspaceApps = useWorkspaceApps();
   // Held from the first render, so Cmd/Ctrl+N works before the sidebar has data.
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const { seed, startChat } = useSpaceRosterSeed(userId ?? null, shellSpaceId, botId, groupId);
@@ -118,6 +139,11 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     overlay,
     setOverlay,
   } = useShellNavigation();
+  useEffect(() => {
+    const open = () => setOverlay({ kind: "integrations" });
+    window.addEventListener("h-rede-open-integrations", open);
+    return () => window.removeEventListener("h-rede-open-integrations", open);
+  }, [setOverlay]);
   const queries = spaceQueries(userId ?? null, shellSpaceId);
   const roster = useSpaceRoster({ rpc, seed, navigate, redirectKeepingOverlay });
   const {
@@ -139,6 +165,16 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     setBootstrapMe,
     refreshBots,
   } = roster;
+  useEffect(() => {
+    const send = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      const host = botsRef.current.find((bot) => bot.name === "H");
+      if (!host || !text) return;
+      void rpc.threads.send({ botId: host.id, text, clientNonce: `h-rede-${Date.now()}` });
+    };
+    window.addEventListener("h-rede-send", send);
+    return () => window.removeEventListener("h-rede-send", send);
+  }, [botsRef, rpc]);
   const snoozeNow = useSnoozeClock([
     ...bots,
     ...groups,
@@ -356,7 +392,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     setMobileSidebarOpen,
     sidebarCollapsed: sidebar.collapsed,
     setSidebarCollapsed: sidebar.setCollapsedPref,
-    openSidebarSearch: () => search.setSearchOpen(true),
+    openSidebarSearch: () => search.setSearchOpen(Boolean(1)),
     modelShortcuts,
     refreshThread,
   });
@@ -577,11 +613,11 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   const paletteActions = usePaletteActions({
     me: bootstrapMe,
     messagingEnabled: messagingSurfaceEnabled,
-    onNewBot: () => dialogs.setCreateBotOpen(true),
+    onNewBot: () => dialogs.setCreateBotOpen(Boolean(1)),
     onNewGroup: () => setPanel("create-group"),
     onNewSection: () => dialogs.setNewSectionTarget({ kind: "empty" }),
-    onNewSpace: () => dialogs.setNewSpaceOpen(true),
-    onShortcuts: () => setShortcutsOpen(true),
+    onNewSpace: () => dialogs.setNewSpaceOpen(Boolean(1)),
+    onShortcuts: () => setShortcutsOpen(Boolean(1)),
     setOverlay,
     openSettings,
   });
@@ -636,7 +672,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
       computerOpen={computerOpen}
       data-testid="shell-root"
       data-ready={shellReady}
-      className="relative flex h-full min-h-0 min-w-0 overflow-hidden bg-background text-foreground/90 [&[data-resizing-sidebar]_*[data-slot=sidebar-gap]]:transition-none [&[data-resizing-sidebar]_*[data-slot=sidebar-container]]:transition-none"
+      className="relative flex h-full min-h-0 min-w-0 overflow-hidden bg-background pb-16 text-foreground/90 md:pb-0 [&[data-resizing-sidebar]_*[data-slot=sidebar-gap]]:transition-none [&[data-resizing-sidebar]_*[data-slot=sidebar-container]]:transition-none"
       {...swipeHandlers}
     >
       <ComputerUpdateProgress
@@ -740,106 +776,117 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         openSpaceChat={openSpaceChat}
       />
 
-      <ChatColumn
-        pinTarget={groupId ? { groupId } : active ? { botId: active.id } : undefined}
-        onJumpToMessage={jumpToReplyMessage}
-        drawerOpen={mobileSidebarOpen}
-        covered={panelCoversChat}
-        findOpen={findOpen}
-        findInputRef={findInputRef}
-        onCloseFind={closeFind}
-        pointAsk={composer.pointAsk}
-        header={
-          <ChatHeader
-            inGroup={inGroup}
-            active={active}
-            activeGroup={activeGroup}
-            activeSnapshot={activeSnapshot}
-            meetingsEnabled={Boolean(bootstrapMe?.meetingsEnabled)}
-            panelOpen={chatPanelOpen}
-            onOpenNavigation={() => setMobileSidebarOpen(true)}
-            onTogglePanel={toggleChatPanel}
-          />
-        }
-        composer={
-          <ChatComposerArea
-            composer={composer}
-            inGroup={inGroup}
-            groupId={groupId}
-            active={active}
-            activeGroup={activeGroup}
-            activeSnapshot={activeSnapshot}
-            meId={userId}
-            memberName={view.resolveMemberName}
-            recordingSkill={Boolean(recordingSkill)}
-            running={composerRunning}
-            enterToSend={enterToSend}
-            sendColors={userBubble}
-            modelPicker={chatPreferences.composerModelPicker ? modelShortcuts.pickerProps : null}
-            onBotSaved={(updated) =>
-              setBots((current) => current.map((bot) => (bot.id === updated.id ? updated : bot)))
-            }
-            phoneCallsEnabled={bootstrapMe?.phoneCallsEnabled === true}
-            voiceCall={voiceCallFor(inGroup ? undefined : active)}
-            dictationTranscribe={voiceStatus ? Boolean(voiceStatus.transcribe) : undefined}
-            artifactTarget={view.artifactTarget}
-            mentionTargets={composerMentionTargets}
-            agentSkills={agentSkills}
-            onSlashOpen={refreshAgentSkills}
-            openSettings={openSettings}
-            openChatSettings={openChatSettings}
-            setPanel={setPanel}
-            setModelFocusRequest={setModelFocusRequest}
-          />
-        }
-      >
-        {showNewBotPrompt ? (
-          <NewBotPrompt onCreate={() => dialogs.setCreateBotOpen(true)} />
-        ) : (
-          <Transcript
-            key={activeSnapshot?.threadId}
-            meId={userId}
-            scrollRef={thread.messageScroll}
-            scrollRequest={scrollRequest}
-            onScrollRequestHandled={clearScrollRequest}
-            {...view.transcriptProps}
-            {...composer.transcriptProps}
-            markedUnreadMessageId={read.markedUnreadMessageId}
-            showToolActivity={showToolActivity}
-            unreadAfterSeq={read.unreadAfterSeq}
-            loadingOlder={loadingOlder}
-            userBubble={userBubble}
-            onCallBack={
-              bootstrapMe?.phoneCallsEnabled && !inGroup && active
-                ? () => callBot(active)
-                : undefined
-            }
-            onLoadOlder={loadOlder}
-            onOpenBot={openBot}
-            onAnswer={composer.answerMessage}
-            onReply={replyToMessage}
-            onMarkUnread={markMessageUnread}
-            onQuote={quoteMessage}
-            onQuoteShortcutChange={registerQuoteShortcut}
-            onReact={composer.reactToMessage}
-            onJumpToMessage={jumpToReplyMessage}
-            onOpenPeerMessages={setPeerConversation}
-            onRefresh={refreshActiveThread}
-            onBotChanged={refreshBots}
-            onAddRoutine={addSkillRoutine}
-            voiceReady={Boolean(voiceStatus?.ready)}
-            speakingMessageId={speakingMessageId}
-            callHoldsSpeaker={callHoldsSpeaker}
-            onSpeak={speakMessage}
-            onOpenComputer={computerControls.onOpenComputer}
-            onReleaseComputer={computerControls.onReleaseComputer}
-            onOpenImportSetup={openImportSetup}
-            onOpenAgentImport={openAgentImport}
-            onOpenApprovalSettings={openApprovalSettings}
-            rpc={rpc}
-          />
-        )}
-      </ChatColumn>
+      {searchParams.get("agentes") === "1" ? (
+        <HAgentsPanel
+          bots={bots}
+          rpc={rpc}
+          onOpen={(id) => navigate(`/app/${id}`)}
+          onCreate={() => askHForAgent(bots, navigate)}
+          onReconnect={() => setOverlay({ kind: "integrations" })}
+          onChanged={() => void refreshBots()}
+        />
+      ) : (
+        <ChatColumn
+          pinTarget={groupId ? { groupId } : active ? { botId: active.id } : undefined}
+          onJumpToMessage={jumpToReplyMessage}
+          drawerOpen={mobileSidebarOpen}
+          covered={panelCoversChat}
+          findOpen={findOpen}
+          findInputRef={findInputRef}
+          onCloseFind={closeFind}
+          pointAsk={composer.pointAsk}
+          header={
+            <ChatHeader
+              inGroup={inGroup}
+              active={active}
+              activeGroup={activeGroup}
+              activeSnapshot={activeSnapshot}
+              meetingsEnabled={Boolean(bootstrapMe?.meetingsEnabled)}
+              panelOpen={chatPanelOpen}
+              onOpenNavigation={() => setMobileSidebarOpen(Boolean(1))}
+              onTogglePanel={toggleChatPanel}
+            />
+          }
+          composer={
+            <ChatComposerArea
+              composer={composer}
+              inGroup={inGroup}
+              groupId={groupId}
+              active={active}
+              activeGroup={activeGroup}
+              activeSnapshot={activeSnapshot}
+              meId={userId}
+              memberName={view.resolveMemberName}
+              recordingSkill={Boolean(recordingSkill)}
+              running={composerRunning}
+              enterToSend={enterToSend}
+              sendColors={userBubble}
+              modelPicker={chatPreferences.composerModelPicker ? modelShortcuts.pickerProps : null}
+              onBotSaved={(updated) =>
+                setBots((current) => current.map((bot) => (bot.id === updated.id ? updated : bot)))
+              }
+              phoneCallsEnabled={bootstrapMe?.phoneCallsEnabled === Boolean(1)}
+              voiceCall={voiceCallFor(inGroup ? undefined : active)}
+              dictationTranscribe={voiceStatus ? Boolean(voiceStatus.transcribe) : undefined}
+              artifactTarget={view.artifactTarget}
+              mentionTargets={composerMentionTargets}
+              agentSkills={agentSkills}
+              onSlashOpen={refreshAgentSkills}
+              openSettings={openSettings}
+              openChatSettings={openChatSettings}
+              setPanel={setPanel}
+              setModelFocusRequest={setModelFocusRequest}
+            />
+          }
+        >
+          {showNewBotPrompt ? (
+            <NewBotPrompt onCreate={() => dialogs.setCreateBotOpen(Boolean(1))} />
+          ) : (
+            <Transcript
+              key={activeSnapshot?.threadId}
+              meId={userId}
+              scrollRef={thread.messageScroll}
+              scrollRequest={scrollRequest}
+              onScrollRequestHandled={clearScrollRequest}
+              {...view.transcriptProps}
+              {...composer.transcriptProps}
+              markedUnreadMessageId={read.markedUnreadMessageId}
+              showToolActivity={showToolActivity}
+              unreadAfterSeq={read.unreadAfterSeq}
+              loadingOlder={loadingOlder}
+              userBubble={userBubble}
+              onCallBack={
+                bootstrapMe?.phoneCallsEnabled && !inGroup && active
+                  ? () => callBot(active)
+                  : undefined
+              }
+              onLoadOlder={loadOlder}
+              onOpenBot={openBot}
+              onAnswer={composer.answerMessage}
+              onReply={replyToMessage}
+              onMarkUnread={markMessageUnread}
+              onQuote={quoteMessage}
+              onQuoteShortcutChange={registerQuoteShortcut}
+              onReact={composer.reactToMessage}
+              onJumpToMessage={jumpToReplyMessage}
+              onOpenPeerMessages={setPeerConversation}
+              onRefresh={refreshActiveThread}
+              onBotChanged={refreshBots}
+              onAddRoutine={addSkillRoutine}
+              voiceReady={Boolean(voiceStatus?.ready)}
+              speakingMessageId={speakingMessageId}
+              callHoldsSpeaker={callHoldsSpeaker}
+              onSpeak={speakMessage}
+              onOpenComputer={computerControls.onOpenComputer}
+              onReleaseComputer={computerControls.onReleaseComputer}
+              onOpenImportSetup={openImportSetup}
+              onOpenAgentImport={openAgentImport}
+              onOpenApprovalSettings={openApprovalSettings}
+              rpc={rpc}
+            />
+          )}
+        </ChatColumn>
+      )}
 
       <PageViewHost />
       <CallCard onSettings={() => openSettings("voice")} />
@@ -877,7 +924,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
                 computerControls.holdComputerRecovery();
               }}
               onOpenComputerSettings={
-                bootstrapMe?.computerSettingsEnabled === true
+                bootstrapMe?.computerSettingsEnabled === Boolean(1)
                   ? () => openSettings("computer")
                   : undefined
               }
@@ -905,6 +952,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           refreshBots={refreshBots}
           closeMobileSidebar={() => setMobileSidebarOpen(false)}
           createBot={createBot}
+          onCreateByConversation={() => askHForAgent(bots, navigate)}
           me={bootstrapMe}
           spaces={spaces}
           discardChatAttachments={composer.discardThreadAttachments}
@@ -919,7 +967,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           activeBot={active}
           activeGroupId={inGroup ? groupId : undefined}
           activeThreadId={shownBotThreadId(active?.id, activeSnapshot, active?.threadId)}
-          stdioEnabled={bootstrapMe?.mcpStdioEnabled === true}
+          stdioEnabled={bootstrapMe?.mcpStdioEnabled === Boolean(1)}
           messagingEnabled={messagingSurfaceEnabled}
           onConnectedAppsChange={setFooterLogos}
           onOpenBot={openAndRefreshBot}
@@ -941,7 +989,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           refreshSpaces={() => refreshBots()}
           alive={alive}
           user={session.data?.user}
-          refetchSession={() => session.refetch({ query: { disableCookieCache: true } })}
+          refetchSession={() => session.refetch({ query: { disableCookieCache: Boolean(1) } })}
           bootstrapMe={bootstrapMe}
           setBootstrapMe={setBootstrapMe}
           messagingEnabled={messagingSurfaceEnabled}
@@ -949,7 +997,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           setPeerConversation={setPeerConversation}
           active={active}
           peerBot={view.resolveBot}
-          openNewSpace={() => dialogs.setNewSpaceOpen(true)}
+          openNewSpace={() => dialogs.setNewSpaceOpen(Boolean(1))}
           onOpenBot={openAndRefreshBot}
         />
       </Suspense>
@@ -976,12 +1024,24 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           onStopTeaching={stopTeaching}
           onStopRun={() => void stopRun()}
           onRelease={computerControls.releaseComputer}
-          onTakeControl={() => void openComputer(computerBot.id, true)}
+          onTakeControl={() => void openComputer(computerBot.id, Boolean(1))}
           onStart={() => void openComputer(computerBot.id)}
           onRefreshTeaching={refreshActiveTeaching}
           onClose={() => setComputerOpen(false)}
         />
       ) : null}
+      <HTabBar
+        bots={bots}
+        workspaceApps={workspaceApps}
+        path={`${location.pathname}${location.search}`}
+        navigate={navigate}
+        onIntegrations={() => setOverlay({ kind: "integrations" })}
+        onRoutines={() => {
+          if (bots[0]) navigate(`/app/${bots[0].id}`);
+          setPanel("routines");
+        }}
+        onSettings={() => openSettings("general")}
+      />
     </BotsSidebarLayout>
   );
 

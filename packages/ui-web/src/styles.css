@@ -2,7 +2,65 @@
 @import "./shadcn.css";
 @import "@rakazo/ui-tokens/css";
 
+/* Geist (OFL), in place of the commercial Geomanist the mockups draw. */
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @source "./**/*.{ts,tsx}";
+
+/* The approved day view fills the chat column; the floating header would cover the greeting.
+   Phones keep a centered chip. The jump control stays off the day, above the composer. */
+@media (min-width: 768px) {
+  main:has([data-h-day]) [data-testid="chat-header"] {
+    display: none;
+  }
+  main:has([data-h-day]) [data-testid="transcript"] {
+    --chat-top-clearance: 4px;
+    padding-bottom: 4px;
+  }
+  [data-testid="transcript"]:has([data-h-flow]) {
+    padding-bottom: 220px;
+  }
+}
+[data-transcript-frame]:has([data-h-day]) [data-jump-latest] {
+  display: none;
+}
+@media (max-width: 767px) {
+  [data-jump-latest] {
+    bottom: 0.75rem;
+  }
+}
+
+/* The package column replaces the icon rail. Tools live inside the 248px sidebar. */
+[data-testid="app-rail"] {
+  display: none !important;
+  width: 0 !important;
+}
+[data-side="left"][data-slot="sidebar-container"] {
+  left: 0;
+}
+[data-testid="bots-sidebar"] {
+  --sidebar-width: 248px;
+}
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -10,7 +68,7 @@
    them in one place. Tailwind's default sizes are switched off; use these. A size off the scale
    needs an `off-scale:` comment saying why (see type-scale.test.ts). Mobile sets its own type. */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
     monospace;
@@ -31,13 +89,13 @@
   --text-heading3--letter-spacing: -0.008em;
   --text-heading2: 22px;
   --text-heading2--line-height: 28px;
-  --text-heading2--letter-spacing: -0.012em;
+  --text-heading2--letter-spacing: -0.03em;
   --text-heading1: 26px;
   --text-heading1--line-height: 32px;
-  --text-heading1--letter-spacing: -0.015em;
+  --text-heading1--letter-spacing: -0.03em;
   --text-display: 32px;
   --text-display--line-height: 40px;
-  --text-display--letter-spacing: -0.02em;
+  --text-display--letter-spacing: -0.03em;
 }
 
 /* The system font reads light at 400 on macOS; regular text uses 420 there. Medium and semibold stay. */
@@ -529,4 +587,108 @@
     animation: none;
     transition: none;
   }
+
+  .h-rede-orb {
+    animation: none;
+  }
+}
+
+@keyframes h-rede-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.h-rede-orb {
+  animation: h-rede-orb-breathe 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  transform-origin: center;
+}
+
+.h-rede-mark {
+  background: linear-gradient(transparent 64%, #ffc844 64% 92%, transparent 92%);
+  font-weight: 700;
+  padding: 0 1px;
+}
+
+.h-rede-auth {
+  background: #f4f4f4;
+}
+[data-theme="dark"] .h-rede-auth {
+  background: #121212;
+}
+.h-rede-muted {
+  color: var(--muted-foreground);
+}
+.h-rede-tag {
+  background: #fff6dc;
+  color: #8a6a12;
+}
+[data-theme="dark"] .h-rede-tag {
+  background: #3a2f10;
+  color: #ffdd77;
+}
+.h-rede-dot {
+  background: #ffc844;
+}
+.h-rede-nucleo {
+  background: #fff6dc;
+  border: 1px solid #f3e3b0;
+}
+.h-rede-search {
+  background: #f4f4f4;
+}
+[data-theme="dark"] .h-rede-search {
+  background: #121212;
+}
+.h-rede-voice {
+  background: #ffc844;
+  color: #0d0d0d;
+}
+.h-rede-voice:hover {
+  background: #f5bc2e;
+}
+.h-rede-key-on {
+  background: #ffc844;
+  color: #0d0d0d;
+}
+.h-rede-bar {
+  background: #ffc844;
+}
+.h-rede-source {
+  border-top: 1px solid #e3e3e3;
+}
+[data-theme="dark"] .h-rede-source {
+  border-top-color: #2a2a2a;
+}
+.h-rede-ring {
+  box-shadow: 0 0 0 1px var(--border);
+}
+.h-rede-mark-bg {
+  background: #0d0d0d;
+}
+.h-rede-sep {
+  background: #d6d6d6;
+}
+.h-rede-unread {
+  background: #ffc844;
+  box-shadow: 0 0 0 1.5px #8a6a12;
+}
+[data-theme="dark"] .h-rede-app-icon {
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px #2a2a2a;
+}
+[data-theme="dark"] .h-rede-option-on {
+  background: #262626;
+}
+.h-rede-connected {
+  background: var(--foreground);
+  color: var(--background);
+}
+.h-rede-connected-soft {
+  background: var(--secondary);
+  color: var(--foreground);
 }

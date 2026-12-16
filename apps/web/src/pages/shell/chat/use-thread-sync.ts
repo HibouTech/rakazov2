@@ -234,11 +234,11 @@ export function useThreadSync({
       const element = messageScroll.current;
       if (!element) return;
       if (transcriptCanSnapAfterFrame(element, queuedElement, queuedScrollTop)) {
-        element.scrollTop = element.scrollHeight;
+        element.scrollTop = element.querySelector("[data-h-day]") ? 0 : element.scrollHeight;
       } else if (element !== queuedElement && !queuedElement.isConnected) {
         // A bot switch remounts the transcript, so the queued element is the
         // detached one. The scroll epoch still guards the replacement's reader position.
-        element.scrollTop = element.scrollHeight;
+        element.scrollTop = element.querySelector("[data-h-day]") ? 0 : element.scrollHeight;
       }
     });
     pendingSnaps.current.add(frame);

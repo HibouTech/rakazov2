@@ -1,3 +1,61 @@
+# H Rede
+
+H Rede é esta cópia do [Rakazo](https://github.com/elie222/rakazo) (Apache-2.0) com a marca H Rede.
+O desenho, o layout e os componentes continuam os do Rakazo. A licença, o NOTICE e os créditos
+originais permanecem.
+
+## Rodar a H Rede
+
+Pré-requisitos: Node.js 24.24.0 ou mais novo na linha 24, pnpm 12 e Docker ou Postgres.
+
+```bash
+cp .env.example .env
+# Senhas e segredos locais, só neste arquivo (não commitar):
+# POSTGRES_PASSWORD, POSTGRES_APP_PASSWORD, DATABASE_URL, DATABASE_MIGRATION_URL,
+# BETTER_AUTH_SECRET, ENCRYPTION_KEY, SCREEN_PROXY_SECRET
+```
+
+No `.env`, para abrir sem chave de modelo:
+
+```bash
+AGENT_RUNTIME=scripted
+SANDBOX_PROVIDER=fake
+VITE_DEFAULT_UI_LOCALE=pt-BR
+DEMO_ACCOUNT_EMAIL=demo@hrede.example
+# Escolha DEMO_ACCOUNT_PASSWORD no .env local (16 caracteres ou mais). Não commite.
+MCP_ALLOW_PRIVATE_ENDPOINT=true # pragma: allowlist secret
+```
+
+```bash
+pnpm install
+pnpm dev
+```
+
+A API cria a conta de demonstração na subida quando `DEMO_ACCOUNT_EMAIL` e
+`DEMO_ACCOUNT_PASSWORD` estão no `.env`. Não precisa de outro comando.
+
+Abra http://127.0.0.1:5173 e use **Entrar com a conta de demonstração**. O agente scripted
+não chama um modelo. Perguntas de exemplo:
+
+- Qual o faturamento de exemplo no Núcleo?
+- O que há na caixa de entrada do Microsoft 365?
+- Qual a agenda de exemplo no Google?
+- Tem mensagem de exemplo no Slack?
+- Quais chamados de exemplo estão no Jira?
+
+Cada resposta traz a marca **exemplo**, a fonte e a data da carga (1 de dezembro de 2026).
+As mesmas fontes aparecem em Integrações como servidores MCP simulados, sem login.
+Conectar o MCP local só funciona com `MCP_ALLOW_PRIVATE_ENDPOINT=true`. <!-- pragma: allowlist secret -->
+
+Uma chave de API (Anthropic, OpenAI e as outras) continua configurável. **Entrar com a
+assinatura Claude** fica oculto: os termos da Anthropic não permitem um plano atender
+várias pessoas.
+
+O restante do Rakazo (rotinas, memória, páginas, papéis) segue como no projeto original.
+Computador em Docker é opcional para esta demonstração.
+
+---
+
 # Rakazo
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)

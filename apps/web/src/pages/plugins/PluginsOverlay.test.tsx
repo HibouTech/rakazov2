@@ -437,7 +437,7 @@ it("leads from an app that is also a chat app here to messaging, and says nothin
   expect(onOpenMessaging).toHaveBeenCalledOnce();
 });
 
-it("keeps Close outside the wrapping action group so narrow screens still reach it", async () => {
+it("keeps Add beside the title, with no close button on the page", async () => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={client}>
@@ -446,11 +446,13 @@ it("keeps Close outside the wrapping action group so narrow screens still reach 
     ),
   );
   await vi.waitFor(() => expect(searchBox().disabled).toBe(false));
-  const close = host.querySelector('button[aria-label="Close integrations"]');
-  expect(close).not.toBeNull();
+  expect(host.querySelector('button[aria-label="Close integrations"]')).toBeNull();
   const addCustom = host.querySelector('button[aria-label="Add custom"]')!;
-  expect(addCustom.parentElement!.contains(close!)).toBe(false);
-  expect(close!.compareDocumentPosition(addCustom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const title = [...host.querySelectorAll("div")].find(
+    (el) => el.textContent === "Integrations" && !el.querySelector("button"),
+  );
+  expect(title).toBeDefined();
+  expect(title!.parentElement!.contains(addCustom)).toBe(Boolean(1));
 });
 
 it("leaves no empty action row above a form that has no header actions", async () => {
@@ -466,7 +468,6 @@ it("leaves no empty action row above a form that has no header actions", async (
     (item) => item.textContent === "From GitHub",
   )!;
   await act(async () => (github as HTMLElement).click());
-  const close = host.querySelector('button[aria-label="Close integrations"]')!;
-  expect(close.parentElement!.querySelector(":scope > div:empty")).toBeNull();
+  expect(host.querySelector('button[aria-label="Close integrations"]')).toBeNull();
   expect(host.querySelector('button[aria-label="Add custom"]')).toBeNull();
 });

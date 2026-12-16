@@ -177,6 +177,15 @@ const ComposerBody = memo(function Composer({
   docked?: boolean;
 }) {
   const { t } = useLingui();
+  const [phoneComposer, setPhoneComposer] = useState(
+    () => window.matchMedia("(max-width: 767px)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const read = () => setPhoneComposer(query.matches);
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
   const [composition, setComposition] = useState(() => ({
     text: readComposerDraft(draftKey),
     bindings: readComposerDraftBindings(draftKey),
@@ -369,6 +378,20 @@ const ComposerBody = memo(function Composer({
     composerFieldRef,
     expanded,
   } = useComposerLayout(draft, selectedSkill !== null);
+  useLayoutEffect(() => {
+    const place = () => {
+      if (sessionStorage.getItem("h-rede-focus-composer") !== draftKey) return;
+      const field = textareaRef.current;
+      if (!field) return;
+      field.focus();
+      const end = field.value.length;
+      field.setSelectionRange(end, end);
+      if (document.activeElement === field) sessionStorage.removeItem("h-rede-focus-composer");
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(frame);
+  }, [draftKey, draft, textareaRef]);
   const grid = composerGrid(expanded, docked, Boolean(modelPicker));
   // Cmd/Ctrl+D in the message field dictates hands-free, like a keyboard press on the mic button,
   // and sends once pressed again. The field hides while recording, so the key is heard window-wide.
@@ -760,7 +783,7 @@ const ComposerBody = memo(function Composer({
           event.preventDefault();
           textareaRef.current?.focus({ preventScroll: true });
         }}
-        className={`grid content-end items-center rounded-[26px] border pe-2.5 ps-3 transition-colors data-[expanded=true]:rounded-[18px] [&_button:disabled]:pointer-events-auto ${
+        className={`grid content-end items-center rounded-[18px] border pe-2.5 ps-3 transition-colors [&_button:disabled]:pointer-events-auto ${
           point === "pill"
             ? "point-pill border-transparent bg-transparent"
             : `border-border focus-within:border-input ${docked ? "bg-card" : point ? "bg-popover" : "bg-background dark:bg-card"}`
@@ -917,9 +940,13 @@ const ComposerBody = memo(function Composer({
               disabled={disabled}
               placeholder={
                 showComposerPlaceholder
-                  ? activeName
-                    ? t`Message ${activeName}`
-                    : t`Message…`
+                  ? activeName === "H"
+                    ? phoneComposer
+                      ? "Peça ao H"
+                      : "Peça qualquer coisa ao H, até um agente novo"
+                    : activeName
+                      ? t`Message ${activeName}`
+                      : t`Message…`
                   : undefined
               }
               aria-label={activeName ? t`Message ${activeName}` : t`Message`}
@@ -962,6 +989,11 @@ const ComposerBody = memo(function Composer({
           onStop={() => void onStop()}
         />
       </div>
+      {activeName === "H" ? (
+        <p className="h-rede-muted pointer-events-none mt-2 text-center text-[12px] leading-4 font-medium tracking-[0.02em] max-[600px]:hidden">
+          Prévia com dados de exemplo · cada número mostra fonte e data da carga
+        </p>
+      ) : null}
     </fieldset>
   );
 });

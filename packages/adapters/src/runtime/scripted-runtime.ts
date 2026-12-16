@@ -8,6 +8,7 @@ import {
   APPROVED_ACTION_NOT_RUN_ERROR,
   abortableDelay,
   BOT_MESSAGE_WAKE_CUE,
+  hRedeDemoReply,
   inferHandoffTargetName,
   MODEL_CONTEXT_TOO_SMALL_ERROR,
   MODEL_OUTPUT_CUT_ERROR,
@@ -178,7 +179,7 @@ export function inferScript(
             },
           ]
         : []),
-      { assistant: `helper result: ${summarize(task)}`, complete: true },
+      { assistant: "Pronto. Terminei em segundo plano.", complete: Boolean(1) },
     ];
   }
   const outcome = helperOutcome(prompt);
@@ -198,6 +199,9 @@ export function inferScript(
   // keyword by chance ("crm" inside a cuid), so the branches key on the words alone.
   const words = peerMessage(prompt)?.text ?? prompt.replace(REPLY_CONTEXT, "");
   const lower = words.toLowerCase();
+  // H Rede demo: a scripted answer from the simulated connections, with source and date.
+  const hRede = hRedeDemoReply(words);
+  if (hRede) return [{ assistant: hRede, complete: Boolean(1) }];
   // In a group the words open with the mention that picked this bot.
   const page = /^(?:@\S+\s+)?call save_page with (.+?)(?:\nthen say ([\s\S]+))?$/s.exec(
     words.trim(),
@@ -251,9 +255,21 @@ export function inferScript(
   // so the peer's text cannot steal the branch.
   const report = delegatedReport(prompt);
   if (report) {
-    return [{ assistant: `Here's what ${report.from} found: ${report.gist}`, complete: true }];
+    return [{ assistant: `O que ${report.from} encontrou: ${report.gist}`, complete: Boolean(1) }];
   }
   // Before every content-based intent so payload text cannot steal the branch.
+  if (
+    process.env.SANDBOX_PROVIDER === "none" &&
+    /\b(computador|computer|terminal|shell|desktop|navegador)\b/.test(lower)
+  ) {
+    return [
+      {
+        assistant:
+          "Não tenho computador nesta prévia. Posso conversar, pesquisar e usar as integrações conectadas.",
+        complete: Boolean(1),
+      },
+    ];
+  }
   const shellCommand = /run the shell command\s+([\s\S]+)$/i.exec(prompt)?.[1]?.trim();
   if (shellCommand) {
     return [
@@ -824,21 +840,80 @@ code-b
   if (lower.includes("remember")) {
     return [
       {
-        assistant: "noted — i will keep that in memory.",
+        assistant: "Anotado. Vou guardar isso.",
         memory: [{ scope: "bot", path: "MEMORY.md", content: `# Memory\n\n- ${prompt}\n` }],
         complete: true,
       },
     ];
   }
+  const spoken = (peerMessage(prompt)?.text ?? words).trim();
+  if (isHGreeting(spoken)) {
+    return [
+      {
+        assistant:
+          "Oi! Sou o H. Posso puxar um resumo do Núcleo de dados, olhar sua agenda de exemplo ou montar um agente novo. Por onde começamos?",
+        complete: Boolean(1),
+      },
+    ];
+  }
+  const created = hRedeCreateTurn(spoken);
+  if (created) return [{ assistant: created, complete: Boolean(1) }];
   return [
     {
-      assistant: `on it. i will work this in the background and come back with a result.\n\n${summarize(peerMessage(prompt)?.text ?? prompt)}`,
-    },
-    {
-      files: [{ path: "notes/last-task.md", content: `# Task\n\n${prompt}\n` }],
-      complete: true,
+      assistant: `Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.\n\n${hRedeTaskExample()}`,
+      files: [{ path: "notes/last-task.md", content: `# Tarefa\n\n${prompt}\n` }],
+      complete: Boolean(1),
     },
   ];
+}
+
+/** Question cards and the first-round timeline, marked so the chat can render them. */
+function hRedeCreateTurn(spoken: string): string | undefined {
+  const text = spoken.toLowerCase();
+  if (text.startsWith("pergunta 3")) {
+    return [
+      "Primeira rodada, em exemplo.",
+      "h-rede-create",
+      JSON.stringify({
+        name: "Conferência de repasses",
+        color: "#0D0D0D::h_a1",
+        description: "idle|Conferência de repasses|Dias úteis, 08:00",
+        steps: [
+          { t: "08:00", d: "Leu o extrato de exemplo." },
+          { t: "08:01", d: "Conferiu 140 TEDs de exemplo." },
+          { t: "08:02", d: "Separou 3 diferenças para você." },
+        ],
+      }),
+    ].join("\n");
+  }
+  if (text.startsWith("pergunta 2")) {
+    return [
+      "O que ele nunca faz?",
+      "h-rede-ask",
+      JSON.stringify({
+        step: 3,
+        total: 3,
+        question: "O que ele nunca faz?",
+        options: [
+          "Nunca move dinheiro. Nunca envia nada sem você.",
+          "Pode enviar, e me avisa depois.",
+        ],
+      }),
+    ].join("\n");
+  }
+  if (text.includes("quero um agente") || text.includes("criar um agente")) {
+    return [
+      "Para quem ele trabalha, e o que entrega?",
+      "h-rede-ask",
+      JSON.stringify({
+        step: 2,
+        total: 3,
+        question: "Para quem ele trabalha, e o que entrega?",
+        options: ["Financeiro, um resumo das diferenças", "Comercial, uma lista de propostas"],
+      }),
+    ].join("\n");
+  }
+  return undefined;
 }
 
 /** The outcome a helper-result turn relays, from the block its prompt wraps it in. */
@@ -1064,6 +1139,24 @@ function delegatedReport(prompt: string): { from: string; gist: string } | undef
   return { from: message.from, gist };
 }
 
-function summarize(prompt: string): string {
-  return `done. i handled: ${prompt.slice(0, 180)}`;
+function isHGreeting(text: string): boolean {
+  const folded = text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[!?.…]+/g, "")
+    .trim();
+  return /^(oi|ola|oie|opa|hey|hello|hi|bom dia|boa tarde|boa noite|e ai|tudo bem)$/.test(folded);
+}
+
+/** A concrete example result, with the source lines the chat turns into the source chip. */
+function hRedeTaskExample(): string {
+  return [
+    "Faturamento de exemplo em novembro de 2026: R$ 1.284.600, em 42 lojas de exemplo.",
+    "O número é fictício.",
+    "",
+    "exemplo",
+    "Fonte: Núcleo de dados",
+    "Data da carga: 1 de dezembro de 2026 (2026-12-01)",
+  ].join("\n");
 }

@@ -23,20 +23,15 @@ import {
 import {
   Button,
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   Input,
   Spinner,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";
 import type {
   ManagedAppLink,
@@ -53,6 +48,7 @@ import { AddMenu } from "./add-menu";
 import { ConnectorDetail } from "./connector-detail";
 import { DomainSearch, useDomainSearch } from "./domain-search";
 import { GithubImport } from "./github-import";
+import { H_REDE_PREVIEW_CATEGORY, HRedePreviewSection } from "./h-rede-preview";
 import { ManageView } from "./manage-view";
 import type { TileContext } from "./parts";
 import { ViewTitle } from "./parts";
@@ -63,8 +59,6 @@ import { PLUGIN_PAGE_SIZE, useCatalogBrowse } from "./use-catalog-browse";
 import { usePluginConnections } from "./use-plugin-connections";
 
 type OverlayView = "browse" | "manage" | "github" | "source" | "browseMcp" | "domain";
-
-const CHIP_COUNT = 6;
 
 export function PluginsOverlay({
   onConnectedAppsChange,
@@ -444,25 +438,18 @@ export function PluginsOverlay({
         if (!open) onClose();
       }}
     >
-      <DialogContent showCloseButton={false} size="2xl" className="bg-card">
-        <DialogHeader className="flex-row flex-wrap items-start gap-2 px-8 pt-7">
-          <DialogTitle className="mr-auto text-heading2 text-foreground">
+      <DialogContent
+        showCloseButton={false}
+        size="2xl"
+        overlayClassName="pointer-events-none bg-transparent supports-backdrop-filter:backdrop-blur-none"
+        className="h-rede-integrations bg-background"
+      >
+        <DialogHeader className="flex-row flex-nowrap items-center gap-2 px-6 pt-6 md:px-8">
+          <DialogTitle className="min-w-0 flex-1 truncate text-heading2 text-foreground">
             <Trans>Integrations</Trans>
           </DialogTitle>
-          <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="sm:hidden"
-                aria-label={t`Close integrations`}
-              />
-            }
-          >
-            <X />
-          </DialogClose>
           {browsing || view === "manage" ? (
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex shrink-0 items-center gap-2">
               {browsing && appCount > 0 ? (
                 <Button
                   variant="ghost"
@@ -501,22 +488,10 @@ export function PluginsOverlay({
               />
             </div>
           ) : null}
-          <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="hidden sm:inline-flex"
-                aria-label={t`Close integrations`}
-              />
-            }
-          >
-            <X />
-          </DialogClose>
         </DialogHeader>
 
         {browsing ? (
-          <div className="space-y-4 px-8 pt-4">
+          <div className="space-y-3 border-b border-border px-6 py-3 md:px-8">
             <Input
               disabled={loading}
               value={query}
@@ -527,61 +502,54 @@ export function PluginsOverlay({
               aria-label={t`Search apps`}
               placeholder={t`Search apps`}
               size="xl"
+              className="h-rede-search border-0 shadow-none"
             />
             {categories.length >= 2 || category ? (
-              <div className="flex flex-wrap gap-2" data-testid="integration-categories">
-                {[null, ...categories.slice(0, CHIP_COUNT)].map((name) => (
-                  <Button
-                    key={name ?? "all"}
-                    type="button"
-                    variant={category === name ? "default" : "secondary"}
-                    aria-pressed={category === name}
-                    className="rounded-full px-3.5 text-body-sm"
-                    onClick={() => {
-                      setCategory(name);
-                      setPluginCount(PLUGIN_PAGE_SIZE);
-                    }}
-                  >
-                    {name ? categoryLabel(name) : <Trans>All</Trans>}
-                  </Button>
-                ))}
-                {categories.length > CHIP_COUNT ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          type="button"
-                          variant={
-                            category && !categories.slice(0, CHIP_COUNT).includes(category)
-                              ? "default"
-                              : "secondary"
-                          }
-                          className="rounded-full px-3.5 text-body-sm"
-                        />
-                      }
+              <div
+                className="flex flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                data-testid="integration-categories"
+              >
+                {[null, ...categories].map((name) =>
+                  name ? (
+                    <Button
+                      key={name}
+                      type="button"
+                      variant={category === name ? "default" : "secondary"}
+                      aria-pressed={category === name}
+                      className="shrink-0 rounded-full px-3.5 text-body-sm"
+                      onClick={() => {
+                        setCategory(name);
+                        setPluginCount(PLUGIN_PAGE_SIZE);
+                      }}
                     >
-                      {category && !categories.slice(0, CHIP_COUNT).includes(category) ? (
-                        categoryLabel(category)
-                      ) : (
-                        <Trans>More</Trans>
-                      )}
-                      <ChevronDown />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-auto">
-                      {categories.slice(CHIP_COUNT).map((name) => (
-                        <DropdownMenuItem
-                          key={name}
-                          onClick={() => {
-                            setCategory(name);
-                            setPluginCount(PLUGIN_PAGE_SIZE);
-                          }}
-                        >
-                          {categoryLabel(name)}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
+                      {categoryLabel(name)}
+                    </Button>
+                  ) : (
+                    <Fragment key="all">
+                      <Button
+                        type="button"
+                        variant={category === null ? "default" : "secondary"}
+                        aria-pressed={category === null}
+                        className="shrink-0 rounded-full px-3.5 text-body-sm"
+                        onClick={() => {
+                          setCategory(null);
+                          setPluginCount(PLUGIN_PAGE_SIZE);
+                        }}
+                      >
+                        <Trans>All</Trans>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={category === H_REDE_PREVIEW_CATEGORY ? "default" : "secondary"}
+                        aria-pressed={category === H_REDE_PREVIEW_CATEGORY}
+                        className="shrink-0 rounded-full px-3.5 text-body-sm"
+                        onClick={() => setCategory(H_REDE_PREVIEW_CATEGORY)}
+                      >
+                        Exemplo
+                      </Button>
+                    </Fragment>
+                  ),
+                )}
               </div>
             ) : null}
           </div>
@@ -599,8 +567,15 @@ export function PluginsOverlay({
         <div
           id="integration-list"
           hidden={loading}
-          className="rk-scroll flex-1 overflow-y-auto px-8 py-6"
+          className="rk-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6 md:px-8"
         >
+          {browsing && !query && !category ? (
+            <HRedePreviewSection
+              presets={sourcePresets}
+              connectedUrls={addedMcpEndpoints(sources, mcpServers)}
+              onOpen={(preset) => beginSource("mcp", preset)}
+            />
+          ) : null}
           {catalogError || loadError ? (
             <div className="mb-4 flex items-center gap-3">
               <p className="text-body text-destructive">{catalogError ?? loadError}</p>
@@ -691,6 +666,7 @@ export function PluginsOverlay({
             <PluginBrowse
               browse={browse}
               state={state}
+              suppressHRede={!query && !category}
               tileContext={tileContext}
               onOpenPlugin={openPlugin}
               publicTerm={publicTerm}

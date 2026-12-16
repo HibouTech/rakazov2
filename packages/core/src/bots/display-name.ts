@@ -25,6 +25,22 @@ export function displayName(name: string | null | undefined, fallback: string): 
   return trimmed && /[\p{L}\p{N}]/u.test(trimmed) && !isOpaqueName(trimmed) ? trimmed : fallback;
 }
 
+/** Two letters for "MV" or "Marina Alves"; otherwise the first letter. */
+function accountInitial(label: string): string | null {
+  const token = label.trim();
+  if (/^[\p{Lu}]{2,3}$/u.test(token)) return token;
+  const words = token.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    const letters = words
+      .slice(0, 2)
+      .map((word) => word.match(/\p{L}/u)?.[0] ?? "")
+      .join("")
+      .toUpperCase();
+    if (letters.length === 2) return letters;
+  }
+  return token.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? null;
+}
+
 export function accountDisplay(
   account: { name?: string | null; email?: string | null; image?: string | null },
   fallback: string,
@@ -38,7 +54,7 @@ export function accountDisplay(
   const label = (emailDerived ? "" : name) || email || fallback;
   return {
     label,
-    initial: label.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? null,
+    initial: accountInitial(label),
     image: account.image || null,
   };
 }

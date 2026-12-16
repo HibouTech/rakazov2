@@ -4,6 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 import { helperPrompt, resultPrompt } from "../tasks/background-helpers.prompt.js";
 import { inferScript, ScriptedAgentRuntime } from "./scripted-runtime.js";
 
+describe("H Rede demo replies", () => {
+  it("does not invent a computer when the server has none", () => {
+    vi.stubEnv("SANDBOX_PROVIDER", "none");
+    const [turn] = inferScript("Abre o computador e roda um shell");
+    expect(turn?.toolCalls).toBeUndefined();
+    expect(turn?.assistant).toContain("Não tenho computador nesta prévia");
+  });
+
+  it("answers a simulated Núcleo question with source and date", () => {
+    const [turn] = inferScript("Qual o faturamento de exemplo no Núcleo?");
+    expect(turn?.complete).toBe(Boolean(1));
+    expect(turn?.assistant).toContain("Núcleo de dados");
+    expect(turn?.assistant).toContain("2026-12-01");
+    expect(turn?.toolCalls).toBeUndefined();
+  });
+});
+
 describe("inferScript ask resumes", () => {
   it.each([
     ["ask me before continuing", "Berlin", false],
@@ -57,7 +74,9 @@ describe("inferScript background helpers", () => {
       helperPrompt({ name: "venues", task: "find which venue needs a sign in", instructions: "" }),
     );
     expect(script.some((turn) => turn.takeover)).toBe(false);
-    expect(script.at(-1)).toMatchObject({ assistant: expect.stringContaining("helper result:") });
+    expect(script.at(-1)).toMatchObject({
+      assistant: expect.stringContaining("Terminei em segundo plano."),
+    });
   });
 });
 
@@ -133,7 +152,7 @@ describe("inferScript bot-message wakes", () => {
     });
     expect(inferScript(prompt)).toEqual([
       {
-        assistant: "Here's what Researcher found: The <b> tag & 3 cafés are open late.",
+        assistant: "O que Researcher encontrou: The <b> tag & 3 cafés are open late.",
         complete: true,
       },
     ]);
@@ -146,7 +165,7 @@ describe("inferScript bot-message wakes", () => {
           inReplyTo: "request",
         }),
       ),
-    ).toEqual([{ assistant: "Here's what Researcher found: Halfway there.", complete: true }]);
+    ).toEqual([{ assistant: "O que Researcher encontrou: Halfway there.", complete: Boolean(1) }]);
   });
 
   it("keeps a peer's payload from steering the relay", () => {
@@ -162,7 +181,8 @@ describe("inferScript bot-message wakes", () => {
   it("handles a request on the peer's words, not the wake instructions", () => {
     const prompt = buildBotMessageWakePrompt({ from, text: "peer-alpha", intent: "request" });
     const reply = inferScript(prompt)[0]?.assistant ?? "";
-    expect(reply).toContain("done. i handled: peer-alpha");
+    expect(reply).toContain("Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.");
+    expect(reply).not.toContain("peer-alpha");
     expect(reply).not.toContain(BOT_WAKE_TEXT);
   });
 
@@ -176,7 +196,10 @@ describe("inferScript bot-message wakes", () => {
     });
     const script = inferScript(prompt);
     expect(script[0]?.toolCalls).toBeUndefined();
-    expect(script[0]?.assistant).toContain("done. i handled: peer-exchange-alpha");
+    expect(script[0]?.assistant).toContain(
+      "Deixa comigo. Vou fazer isso em segundo plano e te aviso aqui.",
+    );
+    expect(script[0]?.assistant).not.toContain("peer-exchange-alpha");
   });
 });
 
@@ -489,7 +512,7 @@ describe("ScriptedAgentRuntime steering", () => {
     for await (const event of new ScriptedAgentRuntime().run(input)) events.push(event);
     return events;
   };
-  const remembered = { type: "text", text: "noted — i will keep that in memory." };
+  const remembered = { type: "text", text: "Anotado. Vou guardar isso." };
 
   it("finishes timed work on its own", async () => {
     const events = await collect(request("work for 0 seconds"));
@@ -511,7 +534,7 @@ describe("ScriptedAgentRuntime steering", () => {
     });
     expect(await collect(request(`${quoted}\n\n${result}`))).toContainEqual({
       type: "text",
-      text: "Here's what Researcher found: done.",
+      text: "O que Researcher encontrou: done.",
     });
     // The peer's own words still drive timed work.
     const work = buildBotMessageWakePrompt({ from, text: "work for 0 seconds", intent: "request" });

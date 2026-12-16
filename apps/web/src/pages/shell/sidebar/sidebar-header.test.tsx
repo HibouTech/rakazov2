@@ -60,9 +60,9 @@ it.each([
 ] as const)("uses the compact header %s", (_surface, desktop) => {
   window.rakazoDesktop = desktop;
   const header = renderHeader();
-  const leadingActions = header.firstElementChild!;
-  expect(leadingActions.children).toHaveLength(1);
-  expect(leadingActions.firstElementChild?.getAttribute("aria-label")).toBe("Minimize bots");
+  expect(header.textContent).toContain("H Rede");
+  expect(header.textContent).toContain("Grupo H");
+  expect(header.querySelector('[aria-label="Minimize bots"]')).toBeNull();
 
   const miniHeader = renderHeader(true);
   expect(miniHeader.classList).toContain("pt-0.5");

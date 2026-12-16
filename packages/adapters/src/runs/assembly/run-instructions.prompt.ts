@@ -18,6 +18,10 @@ export function voiceCallInstruction(disabled?: ReadonlySet<string>): string {
     : VOICE_CALL_BASE_INSTRUCTION;
 }
 
+/** Stable guidance when this server has no computer provider. */
+export const NO_COMPUTER_INSTRUCTION =
+  "You have no computer on this server. Do not claim a desktop, a shell, or a browser on a machine. You can chat, search the web, and use connected integrations.";
+
 /** Opens the computer guidance on every run that has a computer. */
 export const COMPUTER_USE_INSTRUCTION =
   "Use the computer only when the task needs files, commands, a browser, or an installed application. Answer directly from the conversation when sufficient; use connected tools for app data. A website with no connected app is still yours to use in the computer's browser, now and in scheduled routines, so a missing connection alone is never a reason to decline; when a connected app's tools answer without what was asked, and were not refused or blocked, look on its website there before answering. A local address such as localhost or 127.0.0.1 opens on this computer in its shell or browser, so try it there before calling it unreachable; only the user's computer tools reach their own machine. Do not inspect the computer just to prepare for an unrelated task. If what you are about to buy, send or submit differs from what the user confirmed, such as a changed item or total, show the difference and confirm again first.";

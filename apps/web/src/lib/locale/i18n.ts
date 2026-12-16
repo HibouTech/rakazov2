@@ -52,7 +52,32 @@ export function getActiveUiLocale(): UiLocale {
 
 async function loadCatalog(locale: UiLocale): Promise<CatalogMessages> {
   const { messages } = await importChunk(catalogLoaders[locale]);
-  return messages;
+  return locale === "pt-BR" ? brandHRedeCopy(messages) : messages;
+}
+
+/** pt-BR catalog still says Rakazo. Show the H Rede name without rewriting every translation. */
+function brandHRedeCopy(messages: CatalogMessages): CatalogMessages {
+  return brandValue(messages) as CatalogMessages;
+}
+
+function brandValue(value: unknown): unknown {
+  if (typeof value === "string") return brandPortuguese(value);
+  if (Array.isArray(value)) return value.map(brandValue);
+  if (value && typeof value === "object") {
+    const branded: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value)) branded[key] = brandValue(entry);
+    return branded;
+  }
+  return value;
+}
+
+function brandPortuguese(text: string): string {
+  return text
+    .replaceAll("do Rakazo", "da H Rede")
+    .replaceAll("ao Rakazo", "à H Rede")
+    .replaceAll("no Rakazo", "na H Rede")
+    .replaceAll("o Rakazo", "a H Rede")
+    .replaceAll("Rakazo", "H Rede");
 }
 
 function activateLoaded(locale: UiLocale, messages: CatalogMessages): UiLocale {

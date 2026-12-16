@@ -382,7 +382,7 @@ function WalkthroughSignupSurvey() {
                 />
               }
               title={t`Use your own AI or ours`}
-              subtitle={t`Use your ChatGPT or Claude subscription, add an API key, or buy AI credits.`}
+              subtitle={t`Use uma chave de API. A entrada com a assinatura Claude fica desligada.`}
               styles={styles}
             />
           ) : null}

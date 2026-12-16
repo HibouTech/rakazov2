@@ -64,6 +64,8 @@ import { PointSourceCard } from "../point-ask/point-ask-lazy";
 import { PointPanelContext } from "../point-ask/point-panel-context";
 import { QuoteWells, ReplyLine } from "./chat-context";
 import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
+import { hVisibleText } from "./h-day";
+import { HRedeSourcedAnswer, hRedeSourceParts } from "./h-rede-source";
 import type { GalleryImage } from "./image-gallery";
 import { MessageImageRow } from "./image-gallery";
 import {
@@ -301,8 +303,10 @@ export const MessageView = memo(function MessageView({
             <div
               data-testid="message-user-bubble"
               className={cn(
-                "max-w-full rounded-2xl p-2 text-body-lg",
-                author ? "bg-muted text-foreground/90" : "bg-chat-user text-chat-user-foreground",
+                "max-w-full rounded-[20px] p-2 text-[15px] leading-[22px]",
+                author
+                  ? "rounded-es-[6px] bg-muted text-foreground/90"
+                  : "rounded-ee-[6px] bg-chat-user text-chat-user-foreground",
               )}
             >
               {quoteWells}
@@ -349,7 +353,7 @@ export const MessageView = memo(function MessageView({
           <div className="flex w-fit max-w-full justify-start [@media(hover:none)]:w-full">
             <div
               data-testid="message-bot-bubble"
-              className="max-w-full space-y-2.5 rounded-2xl bg-muted px-4 py-2.5 text-body-lg text-foreground"
+              className="max-w-full space-y-2.5 rounded-[20px] rounded-es-[6px] bg-muted px-4 py-3.5 text-[15px] leading-[22px] text-foreground"
               dir="auto"
             >
               {visibleNarrationBlocks.map((block, i) => {
@@ -379,18 +383,25 @@ export const MessageView = memo(function MessageView({
                   );
                 }
                 if (block.kind === "text" || block.kind === "progress") {
+                  const visible = hVisibleText(block.text);
+                  if (!visible) return null;
+                  const sourced = block.kind === "text" ? hRedeSourceParts(visible) : null;
                   return (
                     <div
                       key={i}
                       data-quote-message-id={block.kind === "text" ? quoteMessageId : undefined}
                     >
-                      <ChatMarkdown
-                        streaming={block.kind === "progress"}
-                        renderMention={renderMention}
-                        onOpenPage={openPage}
-                      >
-                        {block.text}
-                      </ChatMarkdown>
+                      {sourced ? (
+                        <HRedeSourcedAnswer parts={sourced} />
+                      ) : (
+                        <ChatMarkdown
+                          streaming={block.kind === "progress"}
+                          renderMention={renderMention}
+                          onOpenPage={openPage}
+                        >
+                          {visible}
+                        </ChatMarkdown>
+                      )}
                     </div>
                   );
                 }
@@ -513,6 +524,8 @@ export const MessageView = memo(function MessageView({
             );
           }
           if (block.kind === "progress") {
+            const visible = hVisibleText(block.text);
+            if (!visible) return null;
             return (
               <div
                 key={i}
@@ -524,7 +537,7 @@ export const MessageView = memo(function MessageView({
                   dir="auto"
                 >
                   <ChatMarkdown streaming renderMention={renderMention} onOpenPage={openPage}>
-                    {block.text}
+                    {visible}
                   </ChatMarkdown>
                 </div>
               </div>
@@ -749,22 +762,25 @@ export const MessageView = memo(function MessageView({
                   data-testid="message-user-bubble"
                   data-quote-message-id={quoteMessageId}
                   className={cn(
-                    "max-w-full whitespace-pre-wrap wrap-anywhere rounded-2xl px-4 py-2.5 text-body-lg",
+                    "max-w-full whitespace-pre-wrap wrap-anywhere rounded-[20px] px-4 py-[11px] text-[15px] leading-[22px]",
                     pointPanel && "point-bubble",
                     author
-                      ? "bg-muted text-foreground/90"
-                      : "bg-chat-user text-chat-user-foreground",
+                      ? "rounded-es-[6px] bg-muted text-foreground/90"
+                      : "rounded-ee-[6px] bg-chat-user text-chat-user-foreground",
                   )}
                   dir="auto"
                 >
                   {i === firstTextIndex ? quoteWells : null}
-                  <LinkifiedText onOpenPage={openPage}>{block.text}</LinkifiedText>
+                  <LinkifiedText onOpenPage={openPage}>{hVisibleText(block.text)}</LinkifiedText>
                 </div>
                 {i === hoverAnchorIndex ? hoverActions : null}
               </div>
             );
           }
           if (block.kind === "text") {
+            const visible = hVisibleText(block.text);
+            if (!visible) return null;
+            const sourced = hRedeSourceParts(visible);
             return (
               <div
                 key={i}
@@ -772,13 +788,17 @@ export const MessageView = memo(function MessageView({
               >
                 <div
                   data-testid="message-bot-bubble"
-                  className="max-w-full rounded-2xl bg-muted px-4 py-2.5 text-body-lg text-foreground"
+                  className="max-w-[560px] rounded-[20px] rounded-es-[6px] bg-muted px-[18px] py-3.5 text-[15px] leading-[22px] text-foreground"
                   dir="auto"
                 >
                   <div data-quote-message-id={quoteMessageId}>
-                    <ChatMarkdown renderMention={renderMention} onOpenPage={openPage}>
-                      {block.text}
-                    </ChatMarkdown>
+                    {sourced ? (
+                      <HRedeSourcedAnswer parts={sourced} />
+                    ) : (
+                      <ChatMarkdown renderMention={renderMention} onOpenPage={openPage}>
+                        {visible}
+                      </ChatMarkdown>
+                    )}
                   </div>
                 </div>
                 {i === hoverAnchorIndex ? hoverActions : null}

@@ -67,12 +67,12 @@ export function parseBotAvatar(
 } {
   const parsed = parseBotAvatarValue(rawColor);
   if (parsed.kind === "image") {
-    return { color: "#F97316", isImage: true, imageUrl: parsed.imageUrl };
+    return { color: "#0D0D0D", isImage: Boolean(1), imageUrl: parsed.imageUrl };
   }
   if (parsed.kind === "shape") {
     return { color: parsed.color, shapeIndex: parsed.shapeIndex, isImage: false };
   }
-  return { color: parsed.kind === "color" ? parsed.color : rawColor || "#F97316", isImage: false };
+  return { color: parsed.kind === "color" ? parsed.color : rawColor || "#0D0D0D", isImage: false };
 }
 
 const AVATAR_HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -94,7 +94,7 @@ export interface BotAvatarProps {
 }
 
 export const BotAvatar = memo(function BotAvatar({
-  color = "#F97316",
+  color = "#0D0D0D",
   avatarSet,
   activity,
   size = 36,
@@ -118,6 +118,18 @@ export const BotAvatar = memo(function BotAvatar({
   const portrait = isIllustratedSet(avatarSet) && parseBotAvatarValue(color).kind === "color";
   const moving = portrait && size >= 32;
   const { ref, visible, reducedMotion } = useAvatarMotionVisibility<HTMLDivElement>(moving);
+  if (imageUrl?.startsWith("/h/svg/") && imageUrl !== failedImage) {
+    return (
+      <img
+        src={imageUrl}
+        alt=""
+        data-bot={effectiveId}
+        className={cn("h-rede-sphere shrink-0 select-none", className)}
+        style={{ width: size, height: size }}
+        onError={() => setFailedImage(imageUrl)}
+      />
+    );
+  }
   if (portrait || (imageUrl && imageUrl !== failedImage)) {
     return (
       <div
@@ -188,6 +200,11 @@ export const BotAvatar = memo(function BotAvatar({
       />
     );
   }
+  if (shapeIndex === undefined && isHMark(colorDef.hex)) {
+    return (
+      <HMarkAvatar identity={effectiveId} size={size} isWorking={isWorking} className={className} />
+    );
+  }
   if (shapeIndex === undefined) {
     return (
       <OrganicAvatar
@@ -221,6 +238,36 @@ function LiveLogoAvatar({
 }: ComponentProps<typeof LogoAvatar> & { status?: string }) {
   const activity = useBotAvatarActivity(props.identity ?? "", status);
   return <LogoAvatar {...props} activity={activity} />;
+}
+
+const H_MARK_COLORS = new Set(["#0d0d0d"]);
+
+function isHMark(hex: string) {
+  return H_MARK_COLORS.has(hex.toLowerCase());
+}
+
+/** The H agent wears the orb, not an orange drop. */
+function HMarkAvatar({
+  identity,
+  size,
+  isWorking,
+  className,
+}: {
+  identity: string;
+  size: number;
+  isWorking: boolean;
+  className?: string;
+}) {
+  return (
+    <img
+      src="/brand/h-orb-avatar.svg"
+      alt=""
+      data-bot={identity}
+      data-working={isWorking ? "" : undefined}
+      className={cn("h-rede-orb shrink-0 select-none", className)}
+      style={{ width: size, height: size }}
+    />
+  );
 }
 
 function OrganicAvatar({

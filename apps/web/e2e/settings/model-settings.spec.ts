@@ -479,7 +479,9 @@ test("a rejected subscription sign-in asks to sign in again", async ({ page }, t
   await expect(
     connection.getByRole("heading", { name: "Claude subscription", exact: true }),
   ).toBeVisible();
-  await expect(connection.getByRole("button", { name: "Sign in again" })).toBeVisible();
+  // H Rede does not offer the consumer Claude sign-in again.
+  await expect(connection.getByRole("button", { name: "Sign in again" })).toHaveCount(0);
+  await expect(connection.getByRole("button", { name: "Sign in with Claude" })).toHaveCount(0);
   await expect(connection.getByRole("button", { name: "Disconnect" })).toBeVisible();
   await expect(connection.getByRole("button", { name: "Test connection" })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "model-connection-page");
@@ -848,9 +850,7 @@ test("a device-code sign-in shows its setup before issuing the code", async ({
   await captureScreenshot(page, testInfo, "onboarding-device-code-sign-in");
 });
 
-test("a pasted-code sign-in opens its page from a click and then takes the code", async ({
-  page,
-}, testInfo) => {
+test("Claude subscription sign-in is not offered", async ({ page }, testInfo) => {
   const stamp = Date.now();
   await page.route("**/rpc/me", async (route) => {
     const response = await route.fetch();
@@ -859,31 +859,10 @@ test("a pasted-code sign-in opens its page from a click and then takes the code"
     body.json.needsSignupSurvey = false;
     await route.fulfill({ response, json: body });
   });
-  await page.route("**/rpc/models/beginOAuth", (route) =>
-    route.fulfill({
-      json: {
-        json: {
-          mode: "auth-url",
-          loginId: "login-e2e",
-          provider: "anthropic",
-          verificationUri: "https://auth.example.test/oauth/authorize?state=e2e",
-          expiresInSeconds: 900,
-        },
-      },
-    }),
-  );
-  await page.route("**/rpc/models/completeOAuth", (route) =>
-    route.fulfill({ json: { json: { status: "pending" } } }),
-  );
   await signup(page, `paste-code-${stamp}@rakazo.test`, "password12", "Paste Code Preview");
-  await chooseOption(page.getByLabel("Provider", { exact: true }), "Claude subscription");
-  await page.getByRole("button", { name: "Sign in with Claude" }).click();
-  const open = page.getByRole("link", { name: "Open auth.example.test" });
-  await expect(open).toHaveAttribute("href", "https://auth.example.test/oauth/authorize?state=e2e");
-  await expect(page.getByRole("textbox", { name: "Code from auth.example.test" })).toBeVisible();
-  // A grey Continue still shows there is a step after signing in.
-  const next = page.getByRole("button", { name: "Continue" });
-  await expect(next).toBeVisible();
-  await expect(next).toBeDisabled();
-  await captureScreenshot(page, testInfo, "onboarding-paste-code-sign-in");
+  await expect(page.getByRole("button", { name: "Sign in with Claude" })).toHaveCount(0);
+  await chooseOption(page.getByLabel("Provider", { exact: Boolean(1) }), "Anthropic API");
+  await expect(page.getByRole("button", { name: "Sign in with Claude" })).toHaveCount(0);
+  await expect(page.getByLabel("API key")).toBeVisible();
+  await captureScreenshot(page, testInfo, "onboarding-anthropic-api-key");
 });

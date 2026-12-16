@@ -1,5 +1,11 @@
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { BOT_COLORS, parseBotAvatarValue, parseWardrobe, wardrobeValue } from "@rakazo/contracts";
+import {
+  H_DEFAULT_SPHERE,
+  hSphereId,
+  parseBotAvatarValue,
+  parseWardrobe,
+  wardrobeValue,
+} from "@rakazo/contracts";
 import {
   ORGANIC_AVATAR_HEART_FAMILY,
   ORGANIC_AVATAR_LOOKS,
@@ -61,22 +67,14 @@ export function newBotLook(
         (!avatar || avatar.kind === "color" || avatar.kind === "other")
           ? organicAvatarLook(organicAvatarFamily(bot.id))
           : null,
-      // A color saved as its earlier value is shown as, and so counts as, its palette color.
-      color:
-        avatar && (avatar.kind === "color" || avatar.kind === "shape")
-          ? resolvePersonaColorDef(bot.id ?? "preview", avatar.color).hex.toUpperCase()
-          : null,
     };
   });
   const usedLooks = avatars.flatMap((avatar) => (avatar.look === null ? [] : [avatar.look]));
-  const usedColors = avatars.flatMap((avatar) => (avatar.color === null ? [] : [avatar.color]));
   const chosenLook = pickLeastUsed(ORGANIC_AVATAR_LOOKS, usedLooks, random);
-  const avoidColors = avatars.flatMap((avatar) =>
-    avatar.look === chosenLook && avatar.color !== null ? [avatar.color] : [],
-  );
   return {
     id,
-    color: pickLeastUsed(BOT_COLORS, usedColors, random, avoidColors),
+    // A new agent wears one of the twelve spheres. The orb stays on H.
+    color: H_DEFAULT_SPHERE,
     identity: organicAvatarSampleIdentity(chosenLook),
   };
 }
@@ -112,6 +110,9 @@ export function newBotLookInput(
   avatarSet: BotAvatarSet,
   look: NewBotLook,
 ): { color: string; id?: string; avatarFamily?: number } {
+  if (hSphereId(look.color)) {
+    return avatarSet === "organic" ? { color: look.color } : { color: look.color, id: look.id };
+  }
   // Only Original supports studio shapes, so a shape picked before the set was known is dropped.
   if (avatarSet !== "organic")
     return {

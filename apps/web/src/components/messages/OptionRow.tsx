@@ -34,17 +34,18 @@ export function OptionRow({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "-mx-2 h-auto w-[calc(100%+1rem)] min-w-0 justify-start gap-3 whitespace-normal px-2 py-2 text-start text-body-lg font-normal",
+        "h-10 w-full min-w-0 justify-start gap-3 rounded-xl px-1 whitespace-normal text-start text-[15px] leading-5 font-normal",
+        selected && "h-rede-option-on bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04),0_2px_12px_rgba(0,0,0,0.06)]",
         (selected || dimmed) && "disabled:opacity-100",
-        dimmed && "text-foreground/40",
+        dimmed && "text-muted-foreground",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-md border border-border bg-muted text-body-sm text-muted-foreground",
-          selected && "border-transparent bg-primary text-primary-foreground",
-          dimmed && "bg-foreground/5 text-foreground/40",
+          "h-rede-ring grid size-6 shrink-0 place-items-center rounded-lg bg-card text-[12px] font-medium text-muted-foreground",
+          selected && "h-rede-key-on shadow-none",
+          dimmed && "text-muted-foreground",
         )}
       >
         {letter}

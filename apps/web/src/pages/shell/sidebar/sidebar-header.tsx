@@ -3,6 +3,7 @@ import type { Bot } from "@rakazo/contracts";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import { Bell, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
 import type { ComponentProps } from "react";
+import { HRedeMark } from "../../../components/brand/HRedeMark";
 import { IconTooltip } from "../../../components/IconTooltip";
 import { WindowChrome } from "../../../components/WindowChrome";
 import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
@@ -56,6 +57,15 @@ export function SidebarHeader({
   const hasWindowChrome = chromeKind !== "none";
   // The rail holds the window controls from md up; the phone drawer still needs them.
   const rail = useAppRail();
+  if (!mini) {
+    return (
+      <div className="app-drag flex items-center gap-2.5 px-3 pt-3.5 pb-1">
+        {hasWindowChrome ? <WindowChrome besideRail={rail} /> : null}
+        <HRedeMark className="app-no-drag" />
+        <span className="ms-auto text-[12px] leading-4 text-muted-foreground">Grupo H</span>
+      </div>
+    );
+  }
   const toggleLabel = mini ? t`Show bots` : t`Minimize bots`;
   // In the icon rail the actions stack, so a label above or below covers its neighbour.
   const labelSide = mini ? "inline-end" : undefined;
@@ -97,6 +107,7 @@ export function SidebarHeader({
           )
         ) : null}
         {toggle}
+        {mini ? null : <HRedeMark className="app-no-drag" />}
       </div>
       {/* Fits beside the macOS window controls at the narrowest sidebar width. */}
       <div className={`relative flex items-center gap-1 ${mini ? "flex-col" : ""}`}>

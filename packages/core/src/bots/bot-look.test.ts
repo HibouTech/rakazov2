@@ -24,7 +24,6 @@ describe("newBotLook", () => {
 
   it("picks randomly from the least-used colors, counting shaped and earlier hex values", () => {
     const yellow = BOT_COLOR_LIST.find((color) => color.id === "yellow")!;
-    const [unusedA, unusedB] = BOT_COLORS.slice(-2);
     const existing = [
       ...BOT_COLORS.slice(0, -2).map((color, index) => ({
         id: `bot-${index}`,
@@ -37,13 +36,8 @@ describe("newBotLook", () => {
     const picks = new Set(
       Array.from({ length: 10 }, (_, i) => newBotLook(existing, () => i / 10).color),
     );
-    expect(picks).toEqual(new Set([unusedA, unusedB]));
-
-    // Once every color is used at least once, pick among the least-used ones (never the twice-used yellow).
-    const allUsed = [...existing, { id: "bot-a", color: unusedA }, { id: "bot-b", color: unusedB }];
-    for (let i = 0; i < 20; i++) {
-      expect(newBotLook(allUsed, () => i / 20).color).not.toBe(yellow.hex);
-    }
+    expect(picks).toEqual(new Set(["#0D0D0D::h_a1"]));
+    expect(picks.has(yellow.hex)).toBe(false);
   });
 
   it("ignores rakazo logo bots when balancing organic looks", () => {
@@ -67,7 +61,7 @@ describe("newBotLook", () => {
     expect(existingBotsForSpace("space-a", spaces, undefined)).toBe(spaces[0]!.bots);
     const reseeded = reseedBotLook(initial, live, () => 0);
     expect(reseeded.id).toBe(initial.id);
-    expect(reseeded.color).toBe(unused);
+    expect(reseeded.color).toBe("#0D0D0D::h_a1");
   });
 
   it("keeps the preview's look through creation", () => {

@@ -4,7 +4,7 @@ import type { ComposerMention, SLASH_ACTIONS, SlashActionId } from "@rakazo/core
 import { mentionChipKey, truncateSlashDescription } from "@rakazo/core";
 import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@rakazo/ui-web";
 import { ArrowUp, AudioLines, Box, Paperclip, Plus, Settings, Square, X } from "lucide-react";
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useState } from "react";
 import { IconTooltip } from "../../../components/IconTooltip";
 import type { PendingAttachment } from "../chat/chat-shared";
@@ -347,15 +347,13 @@ export function ComposerActions({
   onStop: () => void;
 }) {
   const { t } = useLingui();
-  // The same chat-user colors your bubbles in this chat wear (set the same way in the transcript).
-  const sendStyle = sendColors
-    ? ({
-        "--chat-user": sendColors.background,
-        "--chat-user-foreground": sendColors.foreground,
-      } as CSSProperties)
-    : undefined;
+  // Yellow fill, dark icon. Message bubbles stay ink; they do not paint this control.
+  void sendColors;
   const callLabel = voiceCall?.active ? t`Open call` : t`Start voice chat`;
-  const sendClassName = `shrink-0 rounded-full transition-transform active:scale-95 disabled:bg-primary-disabled disabled:text-foreground/30 disabled:opacity-100 ${sendColors ? "bg-chat-user text-chat-user-foreground hover:bg-chat-user/90" : ""}`;
+  const sendClassName =
+    "shrink-0 rounded-full bg-primary text-primary-foreground transition-transform hover:bg-primary-hover active:scale-95 disabled:bg-primary-disabled disabled:text-foreground/30 disabled:opacity-100";
+  const voiceClassName =
+    "h-rede-voice shrink-0 size-[38px] rounded-full transition-transform active:scale-[0.98]";
   const voice = showTalk === "voice" && !talkDisabled;
   const sendButton = (
     <Button
@@ -363,8 +361,7 @@ export function ComposerActions({
       aria-label={voice ? t`Talk hands-free` : t`Send`}
       disabled={voice ? false : sendDisabled}
       onClick={voice ? talk.startHandsFree : onSend}
-      style={sendStyle}
-      className={sendClassName}
+      className={voice ? voiceClassName : sendClassName}
     >
       {voice ? <AudioLines size={16} strokeWidth={2.2} /> : <ArrowUp size={16} strokeWidth={2.2} />}
     </Button>
@@ -389,8 +386,7 @@ export function ComposerActions({
                 data-voice-ready={voiceCall.ready ? "" : undefined}
                 disabled={sending || Boolean(talk.recording) || talk.transcribing}
                 onClick={voiceCall.open}
-                style={sendStyle}
-                className={sendClassName}
+                className={voiceClassName}
               >
                 <AudioLines className="size-[18px]" strokeWidth={2.4} />
               </Button>

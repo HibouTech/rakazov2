@@ -22,6 +22,7 @@ import { CallLayout } from "./components/call/CallLayout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MarkdownLinkPrompt } from "./components/messages/markdown-link-prompt";
 import { PageLoading } from "./components/PageLoading";
+import { HLoginPage } from "./h-rede/login";
 import { isAddingAccount } from "./lib/auth/account-switching";
 import { authClient } from "./lib/auth/auth";
 import { fetchAuthCapabilities } from "./lib/auth/auth-capabilities";
@@ -318,6 +319,9 @@ function SessionApp() {
                   )
                 }
               />
+              <Route path="/entrar" element={<HLoginPage />} />
+              <Route path="/h" element={<Navigate to="/app" replace />} />
+              <Route path="/h/*" element={<Navigate to="/app" replace />} />
               <Route path="/reset-password" element={<PasswordResetPage />} />
               {(
                 [
@@ -546,7 +550,7 @@ function SessionApp() {
                   )
                 }
               >
-                <Route element={<AppRailLayout apps={workspaceApps} />}>
+                <Route element={<AppRailLayout apps={[]} />}>
                   <Route path="/app" element={<ShellPage />} />
                   <Route path="/app/g/:groupId" element={<ShellPage />} />
                   <Route path="/app/:botId" element={<ShellPage />} />

@@ -6,16 +6,9 @@ import type {
   WorkspaceAppId,
 } from "@rakazo/contracts";
 import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
-import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
+import { Button, buttonVariants, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import {
-  AppMarkStack,
-  Button,
-  buttonVariants,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@rakazo/ui-web";
-import {
+  Bell,
   BookOpen,
   Building2,
   Calendar,
@@ -35,6 +28,7 @@ import {
   Plus,
   Power,
   ScrollText,
+  Search,
   Server,
   Settings,
   Smartphone,
@@ -43,7 +37,7 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useSidebarUpdate } from "../../../components/DesktopUpdates";
 import { IconTooltip } from "../../../components/IconTooltip";
 import type { Organization } from "../../../lib/spaces/organizations";
@@ -67,6 +61,8 @@ type Props = {
   onArtifacts: () => void;
   onSharedPages?: () => void;
   onSettings: () => void;
+  onSearch?: () => void;
+  onActivity?: () => void;
   /** How much of the member's allowance is used; the Usage row shows only with one. */
   usage?: string | null;
   onUsage?: () => void;
@@ -101,7 +97,7 @@ export function SidebarFooter({
   name,
   initials,
   image,
-  logos = [],
+  logos: _logos = [],
   email,
   open,
   onOpenChange,
@@ -115,6 +111,8 @@ export function SidebarFooter({
   onArtifacts,
   onSharedPages,
   onSettings,
+  onSearch,
+  onActivity,
   usage,
   onUsage,
   onInvite,
@@ -137,29 +135,6 @@ export function SidebarFooter({
   const { t } = useLingui();
   const update = useSidebarUpdate();
   const [failedImage, setFailedImage] = useState<string | null>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
-  const [markCount, setMarkCount] = useState(3);
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    const label = labelRef.current;
-    if (!pill || !label || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const style = getComputedStyle(pill);
-      const available =
-        pill.clientWidth -
-        Number.parseFloat(style.paddingLeft) -
-        Number.parseFloat(style.paddingRight) -
-        label.scrollWidth -
-        Number.parseFloat(style.columnGap);
-      setMarkCount(sidebarMarkCount(available));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(pill);
-    observer.observe(label);
-    measure();
-    return () => observer.disconnect();
-  }, [mini]);
   return (
     <div
       data-testid="sidebar-footer"
@@ -169,19 +144,29 @@ export function SidebarFooter({
         <PopoverTrigger
           data-testid="user-menu-trigger"
           aria-label={t`Account menu for ${name}`}
-          className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-secondary bg-clip-padding text-body font-semibold text-secondary-foreground outline-none hover:ring-2 hover:ring-foreground/15 focus-visible:ring-2 focus-visible:ring-ring"
+          className={`flex min-w-0 items-center rounded-xl text-start outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring ${mini ? "justify-center" : "flex-1 gap-2.5 px-1 py-1"}`}
         >
-          {image && failedImage !== image ? (
-            <img
-              src={image}
-              alt=""
-              className="size-full object-cover"
-              onError={() => setFailedImage(image)}
-            />
-          ) : initials ? (
-            initials
-          ) : (
-            <UserRound size={18} aria-hidden="true" />
+          <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-secondary text-[11px] font-semibold text-secondary-foreground">
+            {image && failedImage !== image ? (
+              <img
+                src={image}
+                alt=""
+                className="size-full object-cover"
+                onError={() => setFailedImage(image)}
+              />
+            ) : initials ? (
+              initials
+            ) : (
+              <UserRound size={16} aria-hidden={Boolean(1)} />
+            )}
+          </span>
+          {mini ? null : (
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] leading-[18px] font-medium">{name}</span>
+              <span className="block truncate text-[12px] leading-4 text-muted-foreground">
+                {email === "demo@hrede.example" ? "Parceira · Exemplo" : email}
+              </span>
+            </span>
           )}
         </PopoverTrigger>
         {open ? (
@@ -207,17 +192,6 @@ export function SidebarFooter({
               onSwitch={onSwitchOrganization}
               onCreate={onCreateOrganization}
             />
-            {mini ? (
-              <Button
-                variant="ghost"
-                size="lg"
-                className="w-full justify-start gap-2.5 font-normal"
-                onClick={onIntegrations}
-              >
-                <Plug className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Connect apps</Trans>
-              </Button>
-            ) : null}
             {usage ? (
               <Button
                 variant="ghost"
@@ -242,6 +216,68 @@ export function SidebarFooter({
               <Settings className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Settings</Trans>
             </Button>
+            {onSearch ? (
+              <Button
+                variant="ghost"
+                size="lg"
+                className="w-full justify-start gap-2.5 font-normal"
+                onClick={onSearch}
+              >
+                <Search className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Buscar</Trans>
+              </Button>
+            ) : null}
+            {onActivity ? (
+              <Button
+                variant="ghost"
+                size="lg"
+                className="w-full justify-start gap-2.5 font-normal"
+                onClick={onActivity}
+              >
+                <Bell className="text-muted-foreground" strokeWidth={1.75} />
+                <Trans>Avisos</Trans>
+              </Button>
+            ) : null}
+            {onWorkspaceApp && workspaceApps.length > 0 ? (
+              <>
+                <div className="my-1 border-t border-border" />
+                <p className="px-2.5 pt-1 pb-0.5 text-[12px] font-medium text-muted-foreground">
+                  <Trans>Ferramentas</Trans>
+                </p>
+                {workspaceApps.map((app) => {
+                  const id = app.id as WorkspaceAppId;
+                  const label =
+                    id === "mail"
+                      ? "E-mail"
+                      : id === "calendar"
+                        ? "Agenda"
+                        : id === "board"
+                          ? "Quadro"
+                          : "Coleções";
+                  return (
+                    <Button
+                      key={app.id}
+                      variant="ghost"
+                      size="lg"
+                      className="w-full justify-start gap-2.5 font-normal"
+                      onClick={() => onWorkspaceApp(app)}
+                    >
+                      {id === "mail" ? (
+                        <Mail className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : id === "calendar" ? (
+                        <Calendar className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : id === "board" ? (
+                        <SquareKanban className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : (
+                        <Table2 className="text-muted-foreground" strokeWidth={1.75} />
+                      )}
+                      {label}
+                    </Button>
+                  );
+                })}
+                <div className="my-1 border-t border-border" />
+              </>
+            ) : null}
             <Button
               variant="ghost"
               size="lg"
@@ -282,32 +318,6 @@ export function SidebarFooter({
                 <Trans>Pages shared with you</Trans>
               </Button>
             ) : null}
-            {/* From md up the rail opens workspace apps, so only the phone drawer lists them here. */}
-            {onWorkspaceApp
-              ? workspaceApps.map((app) => {
-                  const id = app.id as WorkspaceAppId;
-                  return (
-                    <Button
-                      key={app.id}
-                      variant="ghost"
-                      size="lg"
-                      className="w-full justify-start gap-2.5 font-normal md:hidden"
-                      onClick={() => onWorkspaceApp(app)}
-                    >
-                      {id === "mail" ? (
-                        <Mail className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : id === "calendar" ? (
-                        <Calendar className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : id === "board" ? (
-                        <SquareKanban className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : (
-                        <Table2 className="text-muted-foreground" strokeWidth={1.75} />
-                      )}
-                      {workspaceAppLabel(id)}
-                    </Button>
-                  );
-                })
-              : null}
             {links.map((link) => (
               <Button
                 key={link.id}
@@ -372,6 +382,15 @@ export function SidebarFooter({
                 <Trans>Send feedback</Trans>
               </Button>
             ) : null}
+            <Button
+              variant="ghost"
+              size="lg"
+              className="w-full justify-start gap-2.5 font-normal"
+              onClick={onIntegrations}
+            >
+              <Plug className="text-muted-foreground" strokeWidth={1.75} />
+              <Trans>Connect apps</Trans>
+            </Button>
             <div className="my-1 border-t border-border" />
             <Button
               variant="ghost"
@@ -405,28 +424,6 @@ export function SidebarFooter({
           </PopoverContent>
         ) : null}
       </Popover>
-      {!mini ? (
-        <Button
-          variant="secondary"
-          ref={pillRef}
-          onClick={onIntegrations}
-          size="lg"
-          className="min-w-0 flex-1 justify-between border-border"
-        >
-          <span ref={labelRef} className="flex min-w-0 items-center gap-2">
-            <Plug className="text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
-            <span className="truncate">
-              <Trans>Connect apps</Trans>
-            </span>
-          </span>
-          <AppMarkStack
-            marks={logos.slice(0, markCount)}
-            size={20}
-            // The secondary button's surface, at rest and on hover.
-            ringClassName="ring-secondary group-hover/button:ring-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
-          />
-        </Button>
-      ) : null}
       {update.available ? (
         <IconTooltip label={t`Install update`}>
           <Button
@@ -436,7 +433,7 @@ export function SidebarFooter({
             disabled={update.busy}
             onClick={update.install}
           >
-            <Download aria-hidden="true" />
+            <Download aria-hidden={Boolean(1)} />
           </Button>
         </IconTooltip>
       ) : null}
@@ -522,7 +519,7 @@ function AccountRow({
             className="h-auto w-full justify-between gap-2.5 px-2.5 py-2 font-normal"
           >
             {identity}
-            <Check aria-hidden="true" strokeWidth={1.75} />
+            <Check aria-hidden={Boolean(1)} strokeWidth={1.75} />
           </Button>
           {(accounts ?? []).map((account) => (
             <Button
@@ -562,7 +559,7 @@ function AccountRow({
                     onClick={() => onOpenServerWindow(server)}
                   >
                     <ExternalLink
-                      aria-hidden="true"
+                      aria-hidden={Boolean(1)}
                       className="text-muted-foreground"
                       strokeWidth={1.75}
                     />
@@ -643,7 +640,7 @@ function OrganizationRow({
                 onClick={() => onSwitch?.(organization)}
               >
                 <span className="min-w-0 truncate">{organization.name}</span>
-                {current ? <Check aria-hidden="true" strokeWidth={1.75} /> : null}
+                {current ? <Check aria-hidden={Boolean(1)} strokeWidth={1.75} /> : null}
               </Button>
             );
           })}
