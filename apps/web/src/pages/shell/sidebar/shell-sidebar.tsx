@@ -7,13 +7,6 @@ import type {
   WorkspaceAppDescriptor,
 } from "@rakazo/contracts";
 
-const TOOL_LABEL: Record<string, string> = {
-  mail: "E-mail",
-  calendar: "Agenda",
-  board: "Quadro",
-  collections: "Coleções",
-};
-
 import { MAX_SIGNED_IN_ACCOUNTS } from "@rakazo/contracts";
 import { accountDisplay } from "@rakazo/core";
 import {
@@ -299,26 +292,6 @@ export function ShellSidebar({
               >
                 <Trans>Configurações</Trans>
               </button>
-              {workspaceApps.length > 0 ? (
-                <div className="mt-3 flex flex-col gap-0.5">
-                  <span className="px-2.5 text-[12px] font-medium text-muted-foreground">
-                    <Trans>Ferramentas</Trans>
-                  </span>
-                  {workspaceApps.map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      className="flex h-9 items-center rounded-[10px] px-2.5 text-start text-[14px] font-medium text-muted-foreground hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        navigate(app.webPath);
-                      }}
-                    >
-                      {TOOL_LABEL[app.id] ?? app.id}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
               <div className="mt-3 flex items-center justify-between px-2.5">
                 <span className="text-[12px] font-medium text-muted-foreground">
                   <Trans>Seus agentes</Trans>

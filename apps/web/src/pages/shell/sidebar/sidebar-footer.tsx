@@ -6,7 +6,6 @@ import type {
   WorkspaceAppId,
 } from "@rakazo/contracts";
 import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
-import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
 import { Button, buttonVariants, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
 import {
   Bell,
@@ -239,6 +238,46 @@ export function SidebarFooter({
                 <Trans>Avisos</Trans>
               </Button>
             ) : null}
+            {onWorkspaceApp && workspaceApps.length > 0 ? (
+              <>
+                <div className="my-1 border-t border-border" />
+                <p className="px-2.5 pt-1 pb-0.5 text-[12px] font-medium text-muted-foreground">
+                  <Trans>Ferramentas</Trans>
+                </p>
+                {workspaceApps.map((app) => {
+                  const id = app.id as WorkspaceAppId;
+                  const label =
+                    id === "mail"
+                      ? "E-mail"
+                      : id === "calendar"
+                        ? "Agenda"
+                        : id === "board"
+                          ? "Quadro"
+                          : "Coleções";
+                  return (
+                    <Button
+                      key={app.id}
+                      variant="ghost"
+                      size="lg"
+                      className="w-full justify-start gap-2.5 font-normal"
+                      onClick={() => onWorkspaceApp(app)}
+                    >
+                      {id === "mail" ? (
+                        <Mail className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : id === "calendar" ? (
+                        <Calendar className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : id === "board" ? (
+                        <SquareKanban className="text-muted-foreground" strokeWidth={1.75} />
+                      ) : (
+                        <Table2 className="text-muted-foreground" strokeWidth={1.75} />
+                      )}
+                      {label}
+                    </Button>
+                  );
+                })}
+                <div className="my-1 border-t border-border" />
+              </>
+            ) : null}
             <Button
               variant="ghost"
               size="lg"
@@ -279,32 +318,6 @@ export function SidebarFooter({
                 <Trans>Pages shared with you</Trans>
               </Button>
             ) : null}
-            {/* From md up the rail opens workspace apps, so only the phone drawer lists them here. */}
-            {onWorkspaceApp
-              ? workspaceApps.map((app) => {
-                  const id = app.id as WorkspaceAppId;
-                  return (
-                    <Button
-                      key={app.id}
-                      variant="ghost"
-                      size="lg"
-                      className="w-full justify-start gap-2.5 font-normal md:hidden"
-                      onClick={() => onWorkspaceApp(app)}
-                    >
-                      {id === "mail" ? (
-                        <Mail className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : id === "calendar" ? (
-                        <Calendar className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : id === "board" ? (
-                        <SquareKanban className="text-muted-foreground" strokeWidth={1.75} />
-                      ) : (
-                        <Table2 className="text-muted-foreground" strokeWidth={1.75} />
-                      )}
-                      {workspaceAppLabel(id)}
-                    </Button>
-                  );
-                })
-              : null}
             {links.map((link) => (
               <Button
                 key={link.id}

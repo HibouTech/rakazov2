@@ -6,7 +6,6 @@ import {
   composerMentionQuery,
   composerMentionsForPrompt,
   composerSelectedMentions,
-  H_REDE_CONCILIACAO,
   mentionChipKey,
   newClientId,
   replyAttachment,
@@ -742,32 +741,6 @@ const ComposerBody = memo(function Composer({
           onSkill={insertSkill}
           onAction={runSlashAction}
         />
-      ) : null}
-      {activeName === "H" ? (
-        <div className="h-rede h-rede-embed">
-          <div className="run">
-            <span className="av s24 work">
-              <img src="/h/svg/a7.svg" alt="" />
-            </span>
-            <span>
-              <b>Conciliação Celcoin</b> ·{" "}
-              {document.documentElement.dataset.theme === "dark"
-                ? H_REDE_CONCILIACAO.afternoon
-                : H_REDE_CONCILIACAO.morning}
-            </span>
-            <button
-              type="button"
-              className="btn o sm"
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent("h-rede-send", { detail: "Parar a Conciliação Celcoin" }),
-                )
-              }
-            >
-              Parar
-            </button>
-          </div>
-        </div>
       ) : null}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Padding redirects to the keyboard-accessible textarea. */}
       <div

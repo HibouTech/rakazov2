@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useCallVoice } from "../../lib/calls/device-voice";
 import { desktopBridge } from "../../lib/platform/desktop";
 import { useSpaceQueries } from "../../lib/query/query";
@@ -24,8 +24,22 @@ export function CallLayout() {
     enabled: callsEnabled,
   }).data;
   const voice = useCallVoice(callsEnabled ? voiceStatus : null);
+  const { pathname } = useLocation();
+  const onTool =
+    pathname.startsWith("/app/mail") ||
+    pathname.startsWith("/app/calendar") ||
+    pathname.startsWith("/app/board") ||
+    pathname.startsWith("/app/collections");
   return (
     <div className="flex h-full flex-col">
+      {onTool ? (
+        <Link
+          to="/app"
+          className="inline-flex h-9 w-fit items-center px-4 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+        >
+          Início
+        </Link>
+      ) : null}
       <CallReturnBar />
       <div className="min-h-0 flex-1">
         <Outlet />

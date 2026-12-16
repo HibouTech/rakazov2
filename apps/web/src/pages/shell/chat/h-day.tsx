@@ -40,12 +40,10 @@ export function HDayView({
   brief,
   botId,
   rpc,
-  onOpenIntegrations,
 }: {
   brief: HDayBrief;
   botId: string;
   rpc: ReturnType<typeof createSpaceRpc>;
-  onOpenIntegrations: () => void;
 }) {
   const [theme, setTheme] = useState(
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
@@ -70,82 +68,6 @@ export function HDayView({
     await rpc.threads.send({ botId, text, clientNonce: `day-${Date.now()}` });
   }
 
-  if (theme === "dark" && brief.afternoon) {
-    const later = brief.afternoon;
-    return (
-      <div className="h-rede h-rede-embed" data-h-day="" data-theme={theme}>
-        <div className="scroll">
-          <div className="col pad">
-            <div className="date">
-              {weekday}, {month}
-            </div>
-            <h1 className="hello">{later.hello}</h1>
-            <p className="lede">
-              <b>{later.lede}</b> O resto eu sigo.
-            </p>
-            <div className="msg">
-              <span className="av">
-                <img src="/h/svg/h-orb-avatar.svg" alt="" />
-              </span>
-              <div>
-                <p>{later.note}</p>
-                <div className="card need">
-                  <div className="ch">
-                    <span className="av s32">
-                      <img src="/h/svg/a1.svg" alt="" />
-                    </span>
-                    <div className="tt">
-                      <b>{later.slack}</b>
-                      <small>{later.slackSmall}</small>
-                    </div>
-                    <span className="pill need hm">Precisa de você</span>
-                  </div>
-                  <div className="cf split">
-                    <span className="note">Só posta se você aprovar.</span>
-                    <button type="button" className="btn g" onClick={() => void say("Não postar")}>
-                      Não postar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn y"
-                      onClick={() => void say("Ver prévia do Slack")}
-                    >
-                      Ver prévia
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="msg">
-              <span className="av">
-                <img src="/h/svg/h-orb-avatar.svg" alt="" />
-              </span>
-              <div>
-                <p>{later.meanwhile}</p>
-                <div className="chips">
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => void say("Quais e-mails pedem resposta?")}
-                  >
-                    Quais e-mails pedem resposta?
-                  </button>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => void say("Quero um agente que ")}
-                  >
-                    Criar um agente
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="h-rede h-rede-embed" data-h-day="" data-theme={theme}>
       <div className="scroll">
@@ -155,17 +77,14 @@ export function HDayView({
           </div>
           <h1 className="hello">{brief.hello}</h1>
           <p className="lede">
-            <b>Duas coisas precisam de você.</b> O resto eu sigo.
+            <b>{brief.lede}</b>
           </p>
           <div className="msg">
             <span className="av">
               <img src="/h/svg/h-orb-avatar.svg" alt="" />
             </span>
             <div>
-              <p>
-                Enquanto você chegava, o <b>Resumo do dia</b> separou 4 e-mails que pedem resposta e
-                a <b>Conciliação Celcoin</b> já conferiu 86 de 140 TEDs. A primeira coisa é sua:
-              </p>
+              <p>Três propostas de exemplo estão prontas para a UY3.</p>
               <div className="card need">
                 <div className="ch">
                   <span className="av s32">
@@ -213,42 +132,8 @@ export function HDayView({
               <img src="/h/svg/h-orb-avatar.svg" alt="" />
             </span>
             <div>
-              <p>
-                A segunda: o <b>Relatório de parceiros</b> parou às 07:02 porque o Microsoft 365
-                pediu login de novo. Leva dez segundos.
-              </p>
+              <p>Quer que eu monte um agente pra alguma rotina sua? É só pedir.</p>
               <div className="chips">
-                <button type="button" className="chip" onClick={onOpenIntegrations}>
-                  Reconectar Microsoft 365
-                </button>
-                <button type="button" className="chip" onClick={() => void say("Pular o de hoje")}>
-                  Pular o de hoje
-                </button>
-              </div>
-            </div>
-          </div>
-          <div className="msg">
-            <span className="av">
-              <img src="/h/svg/h-orb-avatar.svg" alt="" />
-            </span>
-            <div>
-              <p>{brief.month}</p>
-              <span className="src">
-                <img className="mark" src="/h/svg/h-mark-inverse.svg" alt="" />
-                {brief.source}
-                <span className="dot" />
-                {brief.loaded}
-                <span className="dot" />
-                Exemplo
-              </span>
-              <div className="chips">
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => void say("Comparar por parceiro")}
-                >
-                  Comparar por parceiro
-                </button>
                 <button
                   type="button"
                   className="chip"
@@ -361,7 +246,13 @@ export function HAgentsPanel({
           <div className="ph1">
             <div className="tt">
               <h1>Agentes</h1>
-              <p>{counts.all} agentes de exemplo</p>
+              <p>
+                {counts.all === 0
+                  ? "Nenhum agente ainda"
+                  : counts.all === 1
+                    ? "1 agente"
+                    : `${counts.all} agentes`}
+              </p>
             </div>
             <button type="button" className="btn p" onClick={onCreate}>
               Novo agente
@@ -389,6 +280,9 @@ export function HAgentsPanel({
             </div>
           </div>
           <div className="lst">
+            {visible.length === 0 ? (
+              <p className="hint">Nada nesta aba. O botão acima cria o próximo.</p>
+            ) : null}
             {visible.map(({ bot, state }) => (
               <div className="li" key={bot.id}>
                 <div className="who">

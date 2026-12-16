@@ -109,6 +109,11 @@ export function HTabBar({
             >
               Configurações
             </Button>
+            {workspaceApps.length > 0 ? (
+              <p className="px-2.5 pt-2 pb-0.5 text-[12px] font-medium text-muted-foreground">
+                Ferramentas
+              </p>
+            ) : null}
             {workspaceApps.map((app) => (
               <Button
                 key={app.id}

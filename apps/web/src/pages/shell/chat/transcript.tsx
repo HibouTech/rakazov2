@@ -777,14 +777,7 @@ export const Transcript = memo(function Transcript({
             </Button>
           ) : null}
           {showDay && "botId" in artifactTarget ? (
-            <HDayView
-              brief={dayBrief}
-              botId={artifactTarget.botId}
-              rpc={rpc}
-              onOpenIntegrations={() =>
-                window.dispatchEvent(new CustomEvent("h-rede-open-integrations"))
-              }
-            />
+            <HDayView brief={dayBrief} botId={artifactTarget.botId} rpc={rpc} />
           ) : null}
           {!showDay && "botId" in artifactTarget && peerBot(artifactTarget.botId)?.name === "H" ? (
             <HRedeHero />

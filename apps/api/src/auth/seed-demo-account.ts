@@ -1,7 +1,6 @@
 // Modified for H Rede on 2026-12-15. Based on Rakazo, Apache-2.0.
 import { randomUUID } from "node:crypto";
 import { createAuth } from "@rakazo/auth";
-import { H_REDE_CONCILIACAO } from "@rakazo/core";
 import { bootstrapUserSpace, createDb, runAsSystem } from "@rakazo/db";
 
 const ASSISTANT = "H";
@@ -76,154 +75,97 @@ export async function seedDemoAccount(env: {
   }
 }
 
-const EXAMPLE_AGENTS = [
-  {
-    name: "Envio de propostas",
-    color: "#0D0D0D::h_c-credito",
-    line: "Quer enviar 3 propostas",
-    description:
-      "need|Aguardando você para enviar 3 propostas à UY3|Dias úteis, 09:00|idle|Enviou 3 propostas às 09:05",
-  },
-  {
-    name: "Relatório de parceiros",
-    color: "#0D0D0D::h_a5",
-    line: "Parou: pede login no 365",
-    description:
-      "hard|Parou às 07:02 · o Microsoft 365 pediu login|Segundas, 07:00|work|Voltou a rodar",
-  },
-  {
-    name: "Conciliação Celcoin",
-    color: "#0D0D0D::h_a7",
-    line: "Conciliando 86 de 140 TEDs",
-    description: "work|Conciliando 86 de 140 TEDs|Agora|work|Conciliando 122 de 140 TEDs",
-  },
-  {
-    name: "Resumo do dia",
-    color: "#0D0D0D::h_a4",
-    line: "Lendo 41 e-mails",
-    description: "work|Lendo 41 e-mails|Dias úteis, 07:00|idle|4 e-mails separados",
-  },
-  {
-    name: "Carteira de aplicações",
-    color: "#0D0D0D::h_c-invest",
-    line: "Atualizou às 08:10",
-    description: "idle|Atualizou às 08:10|Dias úteis, 08:10|idle|Atualizou às 08:10",
-  },
-  {
-    name: "Agenda de turmas",
-    color: "#0D0D0D::h_c-educa",
-    line: "Amanhã, 08:00",
-    description: "idle|Amanhã, 08:00|Amanhã, 08:00|idle|Amanhã, 08:00",
-  },
-  {
-    name: "Renovação de apólices",
-    color: "#0D0D0D::h_c-seguros",
-    line: "Pausado por você",
-    description: "off|Pausado por você|Pausado|off|Pausado por você",
-  },
+const SEED_MARK = "h-rede-seed";
+const SAMPLE = {
+  name: "Envio de propostas",
+  color: "#0D0D0D::h_c-credito",
+  line: "Quer enviar 3 propostas",
+  description: "need|Aguardando você para enviar 3 propostas à UY3|Dias úteis, 09:00",
+};
+/** Previous seed copies, matched by the color the seed wrote. A later agent with another color stays. */
+const RETIRED = [
+  { name: "Relatório de parceiros", color: "#0D0D0D::h_a5" },
+  { name: "Conciliação Celcoin", color: "#0D0D0D::h_a7" },
+  { name: "Resumo do dia", color: "#0D0D0D::h_a4" },
+  { name: "Carteira de aplicações", color: "#0D0D0D::h_c-invest" },
+  { name: "Agenda de turmas", color: "#0D0D0D::h_c-educa" },
+  { name: "Renovação de apólices", color: "#0D0D0D::h_c-seguros" },
 ] as const;
 
 const DAY_BRIEF = {
   hello: "Bom dia, Marina.",
-  lede: "Duas coisas precisam de você.",
+  lede: "Uma coisa precisa de você.",
   proposals: [
     { id: "Proposta 0412", line: "Linha Exemplo A", amount: "R$ 18.400,00" },
     { id: "Proposta 0415", line: "Linha Exemplo A", amount: "R$ 9.750,00" },
     { id: "Proposta 0419", line: "Linha Exemplo B", amount: "R$ 4.200,00" },
   ],
-  month:
-    "E uma boa: o fechamento de novembro chegou. R$ 38,2 mi em propostas, 4,1% acima de outubro.",
   source: "Núcleo de dados",
   loaded: "Carga 01/12/2026",
-  running: H_REDE_CONCILIACAO.morning,
-  afternoon: {
-    hello: "Bom dia, Marina.",
-    lede: "Uma coisa precisa de você.",
-    slack: "Postar o resumo no Slack?",
-    slackSmall: "#repasses-exemplo · Exemplo",
-    note: "A Conferência de repasses terminou a primeira rodada: 478 de 480 lançamentos batem. Ela quer avisar o time no Slack.",
-    meanwhile:
-      "Enquanto isso: as 3 propostas foram para a UY3 às 09:05, o Relatório de parceiros voltou a rodar e o Resumo do dia separou 4 e-mails.",
-    running: H_REDE_CONCILIACAO.afternoon,
-  },
 };
 
 type DemoDb = ReturnType<typeof createDb>["prisma"];
+
+function seedOwned(bot: { name: string; color: string; instructions: string }): boolean {
+  if (bot.instructions === SEED_MARK) return Boolean(1);
+  return RETIRED.some(
+    (item) => item.name === bot.name && item.color === bot.color && bot.instructions === "",
+  );
+}
 
 async function seedHRedeExample(prisma: DemoDb, userId: string) {
   const host = await prisma.bot.findFirst({ where: { userId, name: ASSISTANT, archivedAt: null } });
   if (!host) return;
   const spaceId = host.spaceId;
-  const keep = new Set<string>([
-    ASSISTANT,
-    "Conferência de repasses",
-    ...EXAMPLE_AGENTS.map((agent) => agent.name),
-  ]);
   const live = await prisma.bot.findMany({
     where: { userId, spaceId, archivedAt: null },
-    select: { id: Boolean(1), name: Boolean(1) },
+    select: { id: Boolean(1), name: Boolean(1), color: Boolean(1), instructions: Boolean(1) },
   });
-  const drop = live.filter((bot) => !keep.has(bot.name)).map((bot) => bot.id);
-  if (drop.length > 0) {
+  const retire = live
+    .filter((bot) => bot.name !== SAMPLE.name && seedOwned(bot))
+    .map((bot) => bot.id);
+  if (retire.length > 0) {
     await prisma.bot.updateMany({
-      where: { id: { in: drop } },
+      where: { id: { in: retire } },
       data: { archivedAt: new Date() },
     });
   }
-  for (const agent of EXAMPLE_AGENTS) {
-    const found = await prisma.bot.findFirst({
-      where: { userId, spaceId, name: agent.name, archivedAt: null },
+  const ownedSample = live.find(
+    (bot) =>
+      bot.name === SAMPLE.name &&
+      (bot.instructions === SEED_MARK || (bot.instructions === "" && bot.color === SAMPLE.color)),
+  );
+  let sampleId = ownedSample?.id;
+  if (ownedSample) {
+    await prisma.bot.update({
+      where: { id: ownedSample.id },
+      data: {
+        color: SAMPLE.color,
+        description: SAMPLE.description,
+        instructions: SEED_MARK,
+      },
     });
-    if (found) {
-      await prisma.bot.update({
-        where: { id: found.id },
-        data: { color: agent.color, description: agent.description },
-      });
-      const thread = await prisma.thread.findUnique({ where: { botId: found.id } });
-      if (thread) {
-        const rows = await prisma.message.findMany({
-          where: { threadId: thread.id },
-          orderBy: { seq: "asc" },
-          take: 2,
-          select: { id: Boolean(1), role: Boolean(1) },
-        });
-        if (rows.length === 0) {
-          await prisma.message.create({
-            data: {
-              threadId: thread.id,
-              seq: 0,
-              role: "bot",
-              blocks: [{ kind: "text", text: agent.line }],
-            },
-          });
-          await prisma.thread.update({ where: { id: thread.id }, data: { nextMessageSeq: 1 } });
-        } else if (rows.length === 1 && rows[0]?.role === "bot") {
-          await prisma.message.update({
-            where: { id: rows[0].id },
-            data: { blocks: [{ kind: "text", text: agent.line }] },
-          });
-        }
-      }
-      continue;
-    }
+  } else if (!live.some((bot) => bot.name === SAMPLE.name)) {
     const created = await prisma.bot.create({
       data: {
         spaceId,
         userId,
-        name: agent.name,
-        color: agent.color,
-        description: agent.description,
+        name: SAMPLE.name,
+        color: SAMPLE.color,
+        description: SAMPLE.description,
+        instructions: SEED_MARK,
         thread: { create: { spaceId, userId } },
       },
-      select: { thread: { select: { id: Boolean(1) } } },
+      select: { id: Boolean(1), thread: { select: { id: Boolean(1) } } },
     });
+    sampleId = created.id;
     if (created.thread) {
       await prisma.message.create({
         data: {
           threadId: created.thread.id,
           seq: 0,
           role: "bot",
-          blocks: [{ kind: "text", text: agent.line }],
+          blocks: [{ kind: "text", text: SAMPLE.line }],
         },
       });
       await prisma.thread.update({
@@ -232,47 +174,78 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
       });
     }
   }
-  const createdLater = await prisma.bot.findFirst({
-    where: { userId, spaceId, name: "Conferência de repasses", archivedAt: null },
-  });
-  if (createdLater) {
-    await prisma.bot.update({
-      where: { id: createdLater.id },
-      data: {
-        color: "#0D0D0D::h_a1",
-        description: "idle|Primeira rodada pronta|Dias úteis, 08:00|need|Quer postar no Slack",
-      },
-    });
+  if (sampleId) {
+    const thread = await prisma.thread.findUnique({ where: { botId: sampleId } });
+    if (thread) {
+      const rows = await prisma.message.findMany({
+        where: { threadId: thread.id },
+        orderBy: { seq: "asc" },
+        take: 2,
+        select: { id: Boolean(1), role: Boolean(1) },
+      });
+      const spoke = rows.some((row) => row.role === "user");
+      if (!spoke && rows.length === 0) {
+        await prisma.message.create({
+          data: {
+            threadId: thread.id,
+            seq: 0,
+            role: "bot",
+            blocks: [{ kind: "text", text: SAMPLE.line }],
+          },
+        });
+        await prisma.thread.update({ where: { id: thread.id }, data: { nextMessageSeq: 1 } });
+      } else if (!spoke && rows.length === 1 && rows[0]?.role === "bot") {
+        await prisma.message.update({
+          where: { id: rows[0].id },
+          data: { blocks: [{ kind: "text", text: SAMPLE.line }] },
+        });
+      }
+    }
   }
   const thread = await prisma.thread.findUnique({ where: { botId: host.id } });
   if (thread) {
-    const text = `Duas coisas precisam de você.\nh-rede-day\n${JSON.stringify(DAY_BRIEF)}`;
-    await prisma.message.updateMany({
+    const text = `Uma coisa precisa de você.\nh-rede-day\n${JSON.stringify(DAY_BRIEF)}`;
+    const rows = await prisma.message.findMany({
       where: { threadId: thread.id },
-      data: { replyToMessageId: null },
+      select: { id: Boolean(1), role: Boolean(1), blocks: Boolean(1) },
     });
-    await prisma.message.deleteMany({ where: { threadId: thread.id } });
-    await prisma.message.create({
-      data: {
-        threadId: thread.id,
-        seq: 0,
-        role: "bot",
-        botId: host.id,
-        blocks: [{ kind: "text", text }],
-      },
-    });
-    await prisma.thread.update({ where: { id: thread.id }, data: { nextMessageSeq: 1 } });
+    const spoke = rows.some((row) => row.role === "user");
+    if (!spoke) {
+      const day = rows.find((row) => JSON.stringify(row.blocks).includes("h-rede-day"));
+      if (day) {
+        await prisma.message.update({
+          where: { id: day.id },
+          data: { blocks: [{ kind: "text", text }] },
+        });
+      } else if (rows.length === 0) {
+        await prisma.message.create({
+          data: {
+            threadId: thread.id,
+            seq: 0,
+            role: "bot",
+            botId: host.id,
+            blocks: [{ kind: "text", text }],
+          },
+        });
+        await prisma.thread.update({ where: { id: thread.id }, data: { nextMessageSeq: 1 } });
+      }
+    }
   }
-  const summary = await prisma.bot.findFirst({
-    where: { userId, spaceId, name: "Resumo do dia", archivedAt: null },
-  });
-  if (summary) {
+  const mailboxId = sampleId ?? host.id;
+  {
+    const address = await prisma.botEmailAddress.findUnique({ where: { name: "resumo-exemplo" } });
+    if (address && address.botId !== mailboxId) {
+      await prisma.botEmailMessage.updateMany({
+        where: { botId: address.botId },
+        data: { botId: mailboxId },
+      });
+    }
     await prisma.botEmailAddress.upsert({
       where: { name: "resumo-exemplo" },
-      create: { name: "resumo-exemplo", botId: summary.id },
-      update: { botId: summary.id },
+      create: { name: "resumo-exemplo", botId: mailboxId },
+      update: { botId: mailboxId },
     });
-    const letters = await prisma.botEmailMessage.count({ where: { botId: summary.id } });
+    const letters = await prisma.botEmailMessage.count({ where: { botId: mailboxId } });
     if (letters === 0) {
       const samples = [
         [
@@ -298,7 +271,7 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
         await prisma.botEmailMessage.create({
           data: {
             spaceId,
-            botId: summary.id,
+            botId: mailboxId,
             key,
             fromAddress: "parceiro@example.com",
             fromName,
@@ -411,12 +384,12 @@ async function seedHRedeExample(prisma: DemoDb, userId: string) {
     });
   }
   const routines = await prisma.routine.count({ where: { spaceId, userId } });
-  if (routines === 0 && summary) {
+  if (routines === 0 && sampleId) {
     await prisma.routine.create({
       data: {
         spaceId,
         userId,
-        botId: summary.id,
+        botId: sampleId,
         name: "Resumo do dia",
         prompt: "Separe os e-mails de exemplo que pedem resposta. Não envie nada.",
         crons: ["0 7 * * 1-5"],

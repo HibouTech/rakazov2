@@ -136,12 +136,12 @@ it("opens integrations and keeps the existing account actions and links", async 
   const menu = document.querySelector('[data-slot="popover-content"]')!;
   expect([...menu.querySelectorAll("button, a")].map((row) => row.textContent)).toEqual([
     "Settings",
+    "E-mail",
+    "Agenda",
+    "Quadro",
+    "Coleções",
     "Skills",
     "Artifacts",
-    "Mail",
-    "Calendar",
-    "Tasks",
-    "CRM",
     "Get the mobile app",
     "Docs",
     "Changelog",
