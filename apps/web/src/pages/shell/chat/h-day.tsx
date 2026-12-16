@@ -127,23 +127,6 @@ export function HDayView({
               </div>
             </div>
           </div>
-          <div className="msg">
-            <span className="av">
-              <img src="/h/svg/h-orb-avatar.svg" alt="" />
-            </span>
-            <div>
-              <p>Quer que eu monte um agente pra alguma rotina sua? É só pedir.</p>
-              <div className="chips">
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => void say("Quero um agente que ")}
-                >
-                  Criar um agente
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

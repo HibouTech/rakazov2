@@ -177,6 +177,15 @@ const ComposerBody = memo(function Composer({
   docked?: boolean;
 }) {
   const { t } = useLingui();
+  const [phoneComposer, setPhoneComposer] = useState(
+    () => window.matchMedia("(max-width: 767px)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const read = () => setPhoneComposer(query.matches);
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
   const [composition, setComposition] = useState(() => ({
     text: readComposerDraft(draftKey),
     bindings: readComposerDraftBindings(draftKey),
@@ -369,6 +378,20 @@ const ComposerBody = memo(function Composer({
     composerFieldRef,
     expanded,
   } = useComposerLayout(draft, selectedSkill !== null);
+  useLayoutEffect(() => {
+    const place = () => {
+      if (sessionStorage.getItem("h-rede-focus-composer") !== draftKey) return;
+      const field = textareaRef.current;
+      if (!field) return;
+      field.focus();
+      const end = field.value.length;
+      field.setSelectionRange(end, end);
+      if (document.activeElement === field) sessionStorage.removeItem("h-rede-focus-composer");
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    return () => cancelAnimationFrame(frame);
+  }, [draftKey, draft, textareaRef]);
   const grid = composerGrid(expanded, docked, Boolean(modelPicker));
   // Cmd/Ctrl+D in the message field dictates hands-free, like a keyboard press on the mic button,
   // and sends once pressed again. The field hides while recording, so the key is heard window-wide.
@@ -918,7 +941,9 @@ const ComposerBody = memo(function Composer({
               placeholder={
                 showComposerPlaceholder
                   ? activeName === "H"
-                    ? "Pergunte ao H"
+                    ? phoneComposer
+                      ? "Peça ao H"
+                      : "Peça qualquer coisa ao H, até um agente novo"
                     : activeName
                       ? t`Message ${activeName}`
                       : t`Message…`

@@ -292,21 +292,10 @@ export function ShellSidebar({
               >
                 <Trans>Configurações</Trans>
               </button>
-              <div className="mt-3 flex items-center justify-between px-2.5">
+              <div className="mt-3 px-2.5">
                 <span className="text-[12px] font-medium text-muted-foreground">
                   <Trans>Seus agentes</Trans>
                 </span>
-                <button
-                  type="button"
-                  className="grid size-5 place-items-center text-muted-foreground"
-                  aria-label={t`New bot`}
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setCreateBotOpen(Boolean(1));
-                  }}
-                >
-                  +
-                </button>
               </div>
             </nav>
           )}

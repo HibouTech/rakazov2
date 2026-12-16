@@ -1,5 +1,5 @@
 import type { Bot } from "@rakazo/contracts";
-import { shownBotThreadId } from "@rakazo/core";
+import { chatThreadKey, composerDraftKey, shownBotThreadId } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { PageLoading } from "../components/PageLoading";
 import { PageViewHost } from "../components/pages/PageViewHost";
 import { authClient } from "../lib/auth/auth";
 import { toolActivityPreference } from "../lib/chat/tool-activity-preference";
+import { replaceComposerDraft } from "../lib/composer/composer-draft";
 import { composerEnterToSendPreference } from "../lib/composer/composer-enter-to-send-pref";
 import { PagesProvider, usePagesForChat } from "../lib/pages/pages";
 import { desktopBridge } from "../lib/platform/desktop";
@@ -34,6 +35,21 @@ import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
 import { HAgentsPanel } from "./shell/chat/h-day";
+
+const CREATE_AGENT_DRAFT = "Quero um agente que ";
+
+function askHForAgent(bots: readonly Bot[], navigate: (path: string) => void) {
+  const host = bots.find((bot) => bot.name === "H");
+  if (!host) {
+    navigate("/app");
+    return;
+  }
+  const key = chatThreadKey(composerDraftKey({ botId: host.id }), host.threadId);
+  replaceComposerDraft(key, CREATE_AGENT_DRAFT, []);
+  sessionStorage.setItem("h-rede-focus-composer", key);
+  navigate(`/app/${host.id}`);
+}
+
 import { Transcript } from "./shell/chat/transcript";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
@@ -765,7 +781,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           bots={bots}
           rpc={rpc}
           onOpen={(id) => navigate(`/app/${id}`)}
-          onCreate={() => dialogs.setCreateBotOpen(Boolean(1))}
+          onCreate={() => askHForAgent(bots, navigate)}
           onReconnect={() => setOverlay({ kind: "integrations" })}
           onChanged={() => void refreshBots()}
         />
@@ -936,10 +952,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
           refreshBots={refreshBots}
           closeMobileSidebar={() => setMobileSidebarOpen(false)}
           createBot={createBot}
-          onCreateByConversation={() => {
-            const host = bots.find((bot) => bot.name === "H");
-            navigate(host ? `/app/${host.id}` : "/app");
-          }}
+          onCreateByConversation={() => askHForAgent(bots, navigate)}
           me={bootstrapMe}
           spaces={spaces}
           discardChatAttachments={composer.discardThreadAttachments}
