@@ -23,7 +23,6 @@ import {
 import {
   Button,
   Dialog,
-  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -31,7 +30,7 @@ import {
   Spinner,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";
 import type {
@@ -445,24 +444,12 @@ export function PluginsOverlay({
         overlayClassName="pointer-events-none bg-transparent supports-backdrop-filter:backdrop-blur-none"
         className="h-rede-integrations bg-background"
       >
-        <DialogHeader className="flex-row flex-wrap items-start gap-2 px-8 pt-7">
-          <DialogTitle className="mr-auto text-heading2 text-foreground">
+        <DialogHeader className="flex-row flex-nowrap items-center gap-2 px-6 pt-6 md:px-8">
+          <DialogTitle className="min-w-0 flex-1 truncate text-heading2 text-foreground">
             <Trans>Integrations</Trans>
           </DialogTitle>
-          <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="sm:hidden"
-                aria-label={t`Close integrations`}
-              />
-            }
-          >
-            <X />
-          </DialogClose>
           {browsing || view === "manage" ? (
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex shrink-0 items-center gap-2">
               {browsing && appCount > 0 ? (
                 <Button
                   variant="ghost"
@@ -501,18 +488,6 @@ export function PluginsOverlay({
               />
             </div>
           ) : null}
-          <DialogClose
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="hidden sm:inline-flex"
-                aria-label={t`Close integrations`}
-              />
-            }
-          >
-            <X />
-          </DialogClose>
         </DialogHeader>
 
         {browsing ? (
@@ -531,7 +506,7 @@ export function PluginsOverlay({
             />
             {categories.length >= 2 || category ? (
               <div
-                className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1"
+                className="flex flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 data-testid="integration-categories"
               >
                 {[null, ...categories].map((name) =>
@@ -541,7 +516,7 @@ export function PluginsOverlay({
                       type="button"
                       variant={category === name ? "default" : "secondary"}
                       aria-pressed={category === name}
-                      className="rounded-full px-3.5 text-body-sm"
+                      className="shrink-0 rounded-full px-3.5 text-body-sm"
                       onClick={() => {
                         setCategory(name);
                         setPluginCount(PLUGIN_PAGE_SIZE);
@@ -555,7 +530,7 @@ export function PluginsOverlay({
                         type="button"
                         variant={category === null ? "default" : "secondary"}
                         aria-pressed={category === null}
-                        className="rounded-full px-3.5 text-body-sm"
+                        className="shrink-0 rounded-full px-3.5 text-body-sm"
                         onClick={() => {
                           setCategory(null);
                           setPluginCount(PLUGIN_PAGE_SIZE);
@@ -567,7 +542,7 @@ export function PluginsOverlay({
                         type="button"
                         variant={category === H_REDE_PREVIEW_CATEGORY ? "default" : "secondary"}
                         aria-pressed={category === H_REDE_PREVIEW_CATEGORY}
-                        className="rounded-full px-3.5 text-body-sm"
+                        className="shrink-0 rounded-full px-3.5 text-body-sm"
                         onClick={() => setCategory(H_REDE_PREVIEW_CATEGORY)}
                       >
                         Exemplo

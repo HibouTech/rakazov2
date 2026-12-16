@@ -33,6 +33,7 @@ import {
 } from "./h-rede-preview";
 import type { TileContext } from "./parts";
 import { CatalogTile } from "./parts";
+import { pluginBlurbPt } from "./plugin-blurb-pt";
 import { presetDescriptionPt } from "./preset-description-pt";
 import type { CatalogBrowse } from "./use-catalog-browse";
 import { PLUGIN_PAGE_SIZE } from "./use-catalog-browse";
@@ -156,10 +157,11 @@ export function PluginBrowse({
       <PluginRow
         key={entry.id}
         name={entry.displayName}
-        description={entry.description}
+        description={pluginBlurbPt(entry)}
         logo={entry.logo}
         site={selection.site}
         installed={Boolean(installedPlugin(entry.installedSource))}
+        catalog
         onOpen={() => onOpenPlugin(selection)}
       />
     );
@@ -219,12 +221,15 @@ export function PluginBrowse({
       .map((entry) => ({ entry, item: managedAppFor(entry, catalog) }))
       .filter(({ entry, item }) => item || entry.hasConnector)
       .slice(0, SECTION_SIZE);
-    const uncategorized = plugins.filter((entry) => !entry.category);
+    const recommendedIds = new Set(recommended.map(({ entry }) => entry.id));
+    const uncategorized = plugins.filter(
+      (entry) => !entry.category && !recommendedIds.has(entry.id),
+    );
     const sections: Array<[string, string, PluginMarketplaceEntry[]]> = [
       ...categories.map((name): [string, string, PluginMarketplaceEntry[]] => [
         name,
         categoryLabel(name),
-        plugins.filter((entry) => entry.category === name),
+        plugins.filter((entry) => entry.category === name && !recommendedIds.has(entry.id)),
       ]),
       ...(uncategorized.length
         ? [[OTHER_PLUGINS, t`More`, uncategorized] as [string, string, PluginMarketplaceEntry[]]]
@@ -296,6 +301,7 @@ export function PluginBrowse({
               logo={preset.logo}
               site={preset.site}
               installed={Boolean(preset.url && addedEndpoints.has(preset.url))}
+              catalog
               onOpen={() => onOpenPreset(preset)}
             />
           ))}
@@ -322,7 +328,7 @@ export function PluginBrowse({
                     disabled ? "opacity-70" : ""
                   }`}
                 >
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground">
                     {tile.label[0]}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -435,6 +441,7 @@ export function PluginBrowse({
                       description={host === server.name ? "" : host}
                       site={server.source}
                       installed={addedEndpoints.has(server.source)}
+                      catalog
                       onOpen={() => onOpenMcp(server)}
                     />
                   );

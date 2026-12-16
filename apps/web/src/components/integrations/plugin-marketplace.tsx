@@ -152,6 +152,7 @@ export function PluginRow({
   category,
   fallbackIcon,
   installed,
+  catalog = false,
   onOpen,
 }: {
   name: string;
@@ -161,11 +162,16 @@ export function PluginRow({
   category?: string | null;
   fallbackIcon?: "skill";
   installed: boolean;
+  /** Catalog grid: one icon size, a fixed button column, two lines of description. */
+  catalog?: boolean;
   onOpen: () => void;
 }) {
   const { t } = useLingui();
   return (
-    <div data-testid="plugin-row" className={`${ROW_SHELL} ${ROW_HOVER}`}>
+    <div
+      data-testid="plugin-row"
+      className={`${ROW_SHELL} ${ROW_HOVER}${catalog ? " min-h-[4.75rem]" : ""}`}
+    >
       <button type="button" onClick={onOpen} className={ROW_BUTTON}>
         <PluginLogo
           name={name}
@@ -188,6 +194,7 @@ export function PluginRow({
         type="button"
         variant="secondary"
         size="sm"
+        className={catalog ? "w-28 shrink-0 justify-center" : undefined}
         aria-label={installed ? t`Added: ${name}` : t`Add ${name}`}
         onClick={onOpen}
       >

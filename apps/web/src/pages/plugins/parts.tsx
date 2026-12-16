@@ -17,13 +17,13 @@ export function ConnectorIcon({ name, logo }: { name: string; logo?: string | nu
       src={logo}
       alt=""
       decoding="async"
-      className="h-9 w-9 shrink-0 rounded-xl bg-accent object-contain"
+      className="h-10 w-10 shrink-0 rounded-xl bg-accent object-contain"
     />
   ) : (
     <div
       ref={placeholderRef}
       aria-hidden="true"
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground"
     >
       {Array.from(name)[0]}
     </div>
@@ -123,7 +123,7 @@ export function CatalogTile({
   const tile = (
     <div
       data-testid={tileTestId ? `connection-tile-${item.slug.toLowerCase()}` : undefined}
-      className={`${ROW_SHELL} self-start${openable ? ` ${ROW_HOVER}` : ""}`}
+      className={`${ROW_SHELL} min-h-[4.75rem] self-start${openable ? ` ${ROW_HOVER}` : ""}`}
     >
       {openable ? (
         <button type="button" className={ROW_BUTTON} onClick={() => onOpenApp(item)}>
@@ -189,6 +189,7 @@ function CatalogActions({
         type="button"
         variant="secondary"
         size="sm"
+        className="w-28 shrink-0 justify-center"
         aria-label={connecting ? undefined : t`Added: ${name}`}
         disabled={connecting}
         onClick={(event) => {
@@ -205,6 +206,7 @@ function CatalogActions({
       type="button"
       variant="secondary"
       size="sm"
+      className="w-28 shrink-0 justify-center"
       aria-label={connecting ? undefined : t`Add ${label}`}
       disabled={connecting}
       onClick={(event) => {
