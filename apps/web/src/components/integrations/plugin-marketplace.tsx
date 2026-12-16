@@ -178,7 +178,9 @@ export function PluginRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body-lg font-medium text-foreground">{name}</span>
           {description ? (
-            <span className="block truncate text-body-sm text-muted-foreground">{description}</span>
+            <span className="line-clamp-2 block text-body-sm text-muted-foreground">
+              {description}
+            </span>
           ) : null}
         </span>
       </button>

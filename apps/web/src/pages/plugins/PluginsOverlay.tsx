@@ -27,15 +27,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   Input,
   Spinner,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { IntegrationSetup } from "../../components/integrations/IntegrationSetup";
 import type {
@@ -64,8 +60,6 @@ import { PLUGIN_PAGE_SIZE, useCatalogBrowse } from "./use-catalog-browse";
 import { usePluginConnections } from "./use-plugin-connections";
 
 type OverlayView = "browse" | "manage" | "github" | "source" | "browseMcp" | "domain";
-
-const CHIP_COUNT = 6;
 
 export function PluginsOverlay({
   onConnectedAppsChange,
@@ -448,7 +442,8 @@ export function PluginsOverlay({
       <DialogContent
         showCloseButton={false}
         size="2xl"
-        className="bg-card sm:h-[min(780px,90vh)] sm:max-w-[880px] sm:rounded-3xl"
+        overlayClassName="pointer-events-none bg-transparent supports-backdrop-filter:backdrop-blur-none"
+        className="h-rede-integrations bg-background"
       >
         <DialogHeader className="flex-row flex-wrap items-start gap-2 px-8 pt-7">
           <DialogTitle className="mr-auto text-heading2 text-foreground">
@@ -520,18 +515,8 @@ export function PluginsOverlay({
           </DialogClose>
         </DialogHeader>
 
-        {browsing && !query && !category ? (
-          <div className="px-8 pt-5">
-            <HRedePreviewSection
-              presets={sourcePresets.filter((preset) => preset.id.startsWith("h-rede-"))}
-              catalog={catalog}
-              onOpen={(preset) => beginSource("mcp", preset)}
-            />
-          </div>
-        ) : null}
-
         {browsing ? (
-          <div className="space-y-4 px-8 pt-4">
+          <div className="space-y-3 border-b border-border px-6 py-3 md:px-8">
             <Input
               disabled={loading}
               value={query}
@@ -545,8 +530,11 @@ export function PluginsOverlay({
               className="h-rede-search border-0 shadow-none"
             />
             {categories.length >= 2 || category ? (
-              <div className="flex flex-wrap gap-2" data-testid="integration-categories">
-                {[null, ...categories.slice(0, CHIP_COUNT)].map((name) =>
+              <div
+                className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1"
+                data-testid="integration-categories"
+              >
+                {[null, ...categories].map((name) =>
                   name ? (
                     <Button
                       key={name}
@@ -587,43 +575,6 @@ export function PluginsOverlay({
                     </Fragment>
                   ),
                 )}
-                {categories.length > CHIP_COUNT ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          type="button"
-                          variant={
-                            category && !categories.slice(0, CHIP_COUNT).includes(category)
-                              ? "default"
-                              : "secondary"
-                          }
-                          className="rounded-full px-3.5 text-body-sm"
-                        />
-                      }
-                    >
-                      {category && !categories.slice(0, CHIP_COUNT).includes(category) ? (
-                        categoryLabel(category)
-                      ) : (
-                        <Trans>More</Trans>
-                      )}
-                      <ChevronDown />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-auto">
-                      {categories.slice(CHIP_COUNT).map((name) => (
-                        <DropdownMenuItem
-                          key={name}
-                          onClick={() => {
-                            setCategory(name);
-                            setPluginCount(PLUGIN_PAGE_SIZE);
-                          }}
-                        >
-                          {categoryLabel(name)}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
               </div>
             ) : null}
           </div>
@@ -641,8 +592,15 @@ export function PluginsOverlay({
         <div
           id="integration-list"
           hidden={loading}
-          className="rk-scroll flex-1 overflow-y-auto px-8 py-6"
+          className="rk-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6 md:px-8"
         >
+          {browsing && !query && !category ? (
+            <HRedePreviewSection
+              presets={sourcePresets}
+              connectedUrls={addedMcpEndpoints(sources, mcpServers)}
+              onOpen={(preset) => beginSource("mcp", preset)}
+            />
+          ) : null}
           {catalogError || loadError ? (
             <div className="mb-4 flex items-center gap-3">
               <p className="text-body text-destructive">{catalogError ?? loadError}</p>

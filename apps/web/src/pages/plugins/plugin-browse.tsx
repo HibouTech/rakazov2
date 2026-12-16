@@ -26,9 +26,14 @@ import { ArrowUpRight } from "lucide-react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import { PluginRow, pluginSelection } from "../../components/integrations/plugin-marketplace";
 import { useSpaceQueries } from "../../lib/query/query";
-import { H_REDE_PREVIEW_CATEGORY, HRedePreviewSection } from "./h-rede-preview";
+import {
+  H_REDE_EVERYDAY_IDS,
+  H_REDE_PREVIEW_CATEGORY,
+  HRedePreviewSection,
+} from "./h-rede-preview";
 import type { TileContext } from "./parts";
 import { CatalogTile } from "./parts";
+import { presetDescriptionPt } from "./preset-description-pt";
 import type { CatalogBrowse } from "./use-catalog-browse";
 import { PLUGIN_PAGE_SIZE } from "./use-catalog-browse";
 import type { PluginConnections } from "./use-plugin-connections";
@@ -258,30 +263,36 @@ export function PluginBrowse({
     );
   }
 
-  const previewPresets = presets.filter((preset) => preset.id.startsWith("h-rede-"));
   const otherPresets = presets.filter((preset) => !preset.id.startsWith("h-rede-"));
+  const listedPresets =
+    category || searching
+      ? otherPresets
+      : otherPresets.filter((preset) => !H_REDE_EVERYDAY_IDS.has(preset.id));
   if (category === H_REDE_PREVIEW_CATEGORY) {
-    return <HRedePreviewSection presets={previewPresets} catalog={catalog} onOpen={onOpenPreset} />;
+    return (
+      <HRedePreviewSection
+        presets={sourcePresets}
+        connectedUrls={addedEndpoints}
+        onOpen={onOpenPreset}
+      />
+    );
   }
   return (
     <div>
       {!category && !searching && !suppressHRede ? (
         <HRedePreviewSection
-          presets={previewPresets}
-          catalog={[
-            ...catalog,
-            ...plugins.map((entry) => ({ name: entry.name, logo: entry.logo ?? null })),
-          ]}
+          presets={sourcePresets}
+          connectedUrls={addedEndpoints}
           onOpen={onOpenPreset}
         />
       ) : null}
-      {otherPresets.length ? (
+      {listedPresets.length ? (
         <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {otherPresets.map((preset) => (
+          {listedPresets.map((preset) => (
             <PluginRow
               key={preset.id}
               name={preset.name}
-              description={preset.description ?? ""}
+              description={presetDescriptionPt(preset.description ?? "")}
               logo={preset.logo}
               site={preset.site}
               installed={Boolean(preset.url && addedEndpoints.has(preset.url))}

@@ -92,6 +92,34 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+it("says there is no computer, and offers no reconnect, when the server has none", async () => {
+  await act(async () => {
+    root.render(
+      <ComputerPanel
+        bot={bot}
+        computer={computer("error")}
+        computerOpen={false}
+        embeddedScreenUrl={null}
+        screenFrameRef={() => undefined}
+        computerScreenError={<p>Could not reach the server</p>}
+        computerBooting={null}
+        booting={false}
+        showingRecoveryHint={false}
+        showComputerRecoveryHint={false}
+        sandboxProvider="none"
+        onRecovered={() => undefined}
+        onRecoveryDismissed={() => undefined}
+        onOpen={vi.fn()}
+      />,
+    );
+  });
+  expect(container.textContent).toContain(
+    "Sem computador nesta prévia. O agente conversa, pesquisa e usa as integrações conectadas.",
+  );
+  expect(container.textContent).not.toContain("Could not reach the server");
+  expect(container.querySelector("button")).toBeNull();
+});
+
 it.each([null, computer("stopped"), computer("suspended")])(
   "shows an idle computer asleep until its Wake button is pressed",
   async (status) => {

@@ -5,6 +5,13 @@ import { helperPrompt, resultPrompt } from "../tasks/background-helpers.prompt.j
 import { inferScript, ScriptedAgentRuntime } from "./scripted-runtime.js";
 
 describe("H Rede demo replies", () => {
+  it("does not invent a computer when the server has none", () => {
+    vi.stubEnv("SANDBOX_PROVIDER", "none");
+    const [turn] = inferScript("Abre o computador e roda um shell");
+    expect(turn?.toolCalls).toBeUndefined();
+    expect(turn?.assistant).toContain("Não tenho computador nesta prévia");
+  });
+
   it("answers a simulated Núcleo question with source and date", () => {
     const [turn] = inferScript("Qual o faturamento de exemplo no Núcleo?");
     expect(turn?.complete).toBe(Boolean(1));

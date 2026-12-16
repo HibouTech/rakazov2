@@ -258,6 +258,18 @@ export function inferScript(
     return [{ assistant: `O que ${report.from} encontrou: ${report.gist}`, complete: Boolean(1) }];
   }
   // Before every content-based intent so payload text cannot steal the branch.
+  if (
+    process.env.SANDBOX_PROVIDER === "none" &&
+    /\b(computador|computer|terminal|shell|desktop|navegador)\b/.test(lower)
+  ) {
+    return [
+      {
+        assistant:
+          "Não tenho computador nesta prévia. Posso conversar, pesquisar e usar as integrações conectadas.",
+        complete: Boolean(1),
+      },
+    ];
+  }
   const shellCommand = /run the shell command\s+([\s\S]+)$/i.exec(prompt)?.[1]?.trim();
   if (shellCommand) {
     return [

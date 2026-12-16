@@ -14,6 +14,7 @@ import {
   COMPUTER_USE_INSTRUCTION,
   dockerComputerToolInstruction,
   hostComputerInstruction,
+  NO_COMPUTER_INSTRUCTION,
   PRIVATE_WORKSPACE_INSTRUCTION,
   persistentComputerInstruction,
 } from "./run-instructions.prompt.js";
@@ -35,7 +36,11 @@ export async function loadComputerInstructions(
   const { computerAvailable, computerKind, computerMode, graphical, storedComputer } =
     parts.computer;
   if (!computerAvailable)
-    return { hostEnvironment: undefined, computerInstruction: "", workspaceInstruction: "" };
+    return {
+      hostEnvironment: undefined,
+      computerInstruction: NO_COMPUTER_INSTRUCTION,
+      workspaceInstruction: "",
+    };
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;
   const baseComputerInstruction = persistentComputerInstruction({
